@@ -51,7 +51,7 @@ class CheckoutController extends Controller
             'address' => 'required|string',
             'city' => 'required|string',
             'state' => 'required|string',
-            'zip' => 'required|string',
+            'zip' => 'nullable|string',
             'country' => 'required|string',
         ]);
 

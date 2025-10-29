@@ -9,7 +9,7 @@
                 <div class="md:w-1/2 mb-10 md:mb-0">
                     <h1 class="text-4xl md:text-5xl font-playfair font-bold text-green-800 mb-6">Pure. Natural. Organic.</h1>
                     <p class="text-lg text-gray-600 mb-8">Discover our handcrafted organic beauty and wellness products made with love and the finest natural ingredients.</p>
-                    <a href="{{route('products.index')}}" class="inline-block bg-green-700 hover:bg-green-800 text-white font-medium py-3 px-8 rounded-full transition duration-300 transform hover:scale-105">Shop Now</a>
+                    <a href="{{route('products.index')}}" class="inline-block bg-green-700 hover:bg-green-800 text-white font-medium py-3 px-8 rounded-full transition-all duration-300 animate-shine-button hover:shadow-2xl hover:shadow-green-500/50 relative"><span class="relative z-10">Shop Now</span></a>
                 </div>
                 <div class="md:w-1/2 flex justify-center">
                     <div class="relative w-64 h-64 md:w-80 md:h-80 rounded-full overflow-hidden border-8 border-white shadow-xl">

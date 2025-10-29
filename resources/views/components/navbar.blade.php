@@ -1,4 +1,4 @@
-<nav class="bg-white shadow-sm sticky top-0 z-50">
+<nav class="bg-white shadow-sm sticky top-0 z-50" x-data="{ mobileMenuOpen: false }">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16">
             <div class="flex items-center">
@@ -35,14 +35,15 @@
                     </span>
                 @endif
             </x-mobile-nav-link>
-                <button type="button" class="inline-flex items-center justify-center p-2 rounded-md text-gray-600 hover:text-green-700 focus:outline-none" id="mobile-menu-button">
+                <button type="button" @click="mobileMenuOpen = !mobileMenuOpen" class="inline-flex items-center justify-center p-2 rounded-md text-gray-600 hover:text-green-700 focus:outline-none" id="mobile-menu-button">
                     <span class="sr-only">Open main menu</span>
-                    <i class="fas fa-bars"></i>
+                    <i class="fas fa-bars" x-show="!mobileMenuOpen"></i>
+                    <i class="fas fa-times" x-show="mobileMenuOpen"></i>
                 </button>
             </div>
         </div>
     </div>
-    <div class="hidden md:hidden bg-white shadow-lg" id="mobile-menu">
+    <div x-show="mobileMenuOpen" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 transform scale-95" x-transition:enter-end="opacity-100 transform scale-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 transform scale-100" x-transition:leave-end="opacity-0 transform scale-95" class="md:hidden bg-white shadow-lg" id="mobile-menu">
         <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
             <x-mobile-nav-link href="{{ route('home') }}" :active="request()->routeIs('home')">Home</x-mobile-nav-link>
             <x-mobile-nav-link href="{{ route('products.index') }}" :active="request()->routeIs('products.*')">Products</x-mobile-nav-link>
