@@ -1,17 +1,16 @@
-<footer class="bg-green-900 text-white pt-16 pb-8">
+<footer class="bg-green-950 text-white pt-16 pb-28">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
             <div>
-                <h3 class="text-xl font-playfair font-bold mb-4">Ivy Organics</h3>
-                <p class="text-green-100 mb-4">Pure, natural products for your body and home.</p>
-                <div class="flex space-x-4">
-                    <a href="#" class="text-green-100 hover:text-white"><i class="fab fa-facebook-f"></i></a>
-                    <a href="#" class="text-green-100 hover:text-white"><i class="fab fa-instagram"></i></a>
-                    <a href="#" class="text-green-100 hover:text-white"><i class="fab fa-twitter"></i></a>
-                    <a href="#" class="text-green-100 hover:text-white"><i class="fab fa-pinterest"></i></a>
+                <div class="flex items-center gap-2 mb-4">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-full bg-green-700 text-white">
+                        <i class="fas fa-leaf text-sm"></i>
+                    </span>
+                    <h3 class="text-xl font-playfair font-bold">Ivy Organics</h3>
                 </div>
+                <p class="text-green-100/90 max-w-xs">Pure, natural products for your body and home.</p>
             </div>
-            
+
             <div>
                 <h4 class="font-semibold text-lg mb-4">Shop</h4>
                 <ul class="space-y-2">
@@ -22,43 +21,36 @@
                     <li><a href="{{ route('products.index') }}?category=wellness" class="text-green-100 hover:text-white">Wellness</a></li>
                 </ul>
             </div>
-            
-            <div>
-                <h4 class="font-semibold text-lg mb-4">About</h4>
-                <ul class="space-y-2">
-                    <li><a href="#" class="text-green-100 hover:text-white">Our Story</a></li>
-                    <li><a href="#" class="text-green-100 hover:text-white">Ingredients</a></li>
-                    <li><a href="#" class="text-green-100 hover:text-white">Sustainability</a></li>
-                    <li><a href="#" class="text-green-100 hover:text-white">Blog</a></li>
-                </ul>
-            </div>
-            
+
             <div>
                 <h4 class="font-semibold text-lg mb-4">Contact</h4>
-                <ul class="space-y-2">
+                <ul class="space-y-3">
+                    @if(config('services.contact.address'))
                     <li class="flex items-start">
-                        <i class="fas fa-map-marker-alt mt-1 mr-2 text-green-300"></i>
-                        <span class="text-green-100">{{config('services.contact.address')}}</span>
+                        <i class="fas fa-map-marker-alt mt-1 mr-3 text-green-300"></i>
+                        <span class="text-green-100">{{ config('services.contact.address') }}</span>
+                    </li>
+                    @endif
+                    <li class="flex items-start">
+                        <i class="fas fa-phone-alt mt-1 mr-3 text-green-300"></i>
+                        <a href="tel:+{{ preg_replace('/\D+/', '', config('services.contact.phone')) }}" class="text-green-100 hover:text-white">{{ config('services.contact.phone') }}</a>
                     </li>
                     <li class="flex items-start">
-                        <i class="fas fa-phone-alt mt-1 mr-2 text-green-300"></i>
-                        <span class="text-green-100">{{config('services.contact.phone')}}</span>
+                        <i class="fab fa-whatsapp mt-1 mr-3 text-green-300"></i>
+                        <a href="https://wa.me/{{ preg_replace('/\D+/', '', config('services.contact.whatsapp')) }}" target="_blank" rel="noopener noreferrer" class="text-green-100 hover:text-white">WhatsApp</a>
                     </li>
+                    @if(config('services.contact.email'))
                     <li class="flex items-start">
-                        <i class="fas fa-envelope mt-1 mr-2 text-green-300"></i>
-                        <span class="text-green-100">{{config('services.contact.email')}}</span>
+                        <i class="fas fa-envelope mt-1 mr-3 text-green-300"></i>
+                        <a href="mailto:{{ config('services.contact.email') }}" class="text-green-100 hover:text-white">{{ config('services.contact.email') }}</a>
                     </li>
+                    @endif
                 </ul>
             </div>
         </div>
-        
-        <div class="border-t border-green-800 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center">
-            <p class="text-green-100 text-sm mb-4 md:mb-0">© {{ date('Y') }} Ivy Organics. All rights reserved.</p>
-            <div class="flex space-x-6">
-                <a href="#" class="text-green-100 hover:text-white text-sm">Privacy Policy</a>
-                <a href="#" class="text-green-100 hover:text-white text-sm">Terms of Service</a>
-                <a href="#" class="text-green-100 hover:text-white text-sm">Shipping Policy</a>
-            </div>
+
+        <div class="border-t border-green-800 mt-12 pt-8">
+            <p class="text-green-100/80 text-sm">© {{ date('Y') }} Ivy Organics. All rights reserved.</p>
         </div>
     </div>
 </footer>

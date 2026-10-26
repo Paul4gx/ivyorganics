@@ -7,7 +7,7 @@
     <div class="md:flex">
         <!-- Product Images -->
         <div class="md:w-1/2 mb-8 md:mb-0 md:pr-8">
-            <div class="bg-white p-4 rounded-lg shadow-md mb-4">
+            <div class="bg-white p-4 rounded-3xl shadow-sm ring-1 ring-green-900/5 mb-4">
                 @if(!empty($product['image']))
                 <img id="main-product-image" src="{{ asset('storage/'.$product['image']) }}" alt="{{ $product['name'] ?? 'Product' }}" class="w-full h-96 object-contain">
                 @else
@@ -46,7 +46,10 @@
                 <span class="text-gray-600">(24 reviews)</span>
             </div>
             
-            <p class="text-2xl font-semibold text-green-700 mb-6">{{ format_currency($product['price']) }}</p>
+            <p class="text-2xl font-semibold text-green-800 mb-4">{{ format_currency($product['price']) }}</p>
+            <a href="https://wa.me/{{ preg_replace('/\D+/', '', config('services.contact.whatsapp')) }}?text={{ rawurlencode('Hello Ivy Organics, I would like to enquire about '.($product['name'] ?? 'a product').'.') }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center text-green-700 hover:text-green-900 font-medium mb-6">
+                <i class="fab fa-whatsapp mr-2 text-lg"></i> Enquire on WhatsApp
+            </a>
             
             <p class="text-gray-600 mb-6">{{ $product['description'] ?? 'No description available.' }}</p>
             

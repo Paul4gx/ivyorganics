@@ -4,7 +4,7 @@
 
 @section('content')
 <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-    <h1 class="text-3xl font-playfair font-bold text-green-800 mb-8">Your Shopping Cart</h1>
+    <h1 class="text-4xl font-playfair font-bold text-green-900 mb-8">Your Shopping Cart</h1>
     
     @if(count($products) > 0)
         <div class="bg-white rounded-lg shadow-md overflow-hidden">

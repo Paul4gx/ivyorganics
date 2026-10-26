@@ -11,7 +11,7 @@
     <p class="text-gray-600 mb-6">Thank you for your purchase. We've sent a confirmation to your email.</p>
     <p class="text-gray-600 mb-6">Contact our Customer service, for more information and details about your delivery!</p>
 
-    <a href="https://wa.me/{{config('services.contact.whatsapp')}}" class="inline-block bg-green-700 hover:bg-green-800 text-white font-medium py-2 px-6 rounded-full transition duration-300">
+    <a href="https://wa.me/{{ preg_replace('/\D+/', '', config('services.contact.whatsapp')) }}" target="_blank" rel="noopener noreferrer" class="inline-block bg-[#25D366] hover:bg-[#1ebe5d] text-white font-medium py-2 px-6 rounded-full transition duration-300">
         <i class="fab fa-whatsapp mr-2"></i> Chat with Customer Care
     </a>
     <p class="mt-4 text-sm text-gray-500">Order ID: <span class="font-medium">{{ $orderId }}</span></p>

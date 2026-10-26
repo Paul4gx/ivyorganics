@@ -41,9 +41,9 @@ return [
         'public_key' => env('PAYSTACK_PUBLIC_KEY'),
     ],
     'contact' => [
-        'whatsapp' => env('WHATSAPP_NUMBER'),
+        'whatsapp' => env('WHATSAPP_NUMBER', '2348182004174'),
         'email' => env('ADMIN_EMAIL_ADDRESS'),
-        'phone' => env('PHONE_NUMBER'),
+        'phone' => env('PHONE_NUMBER', '+2348182004174'),
         'address' => env('CONTACT_ADDRESS'),
     ],
 

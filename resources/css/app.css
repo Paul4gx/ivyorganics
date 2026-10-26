@@ -72,3 +72,16 @@
     position: relative;
     z-index: 1;
 }
+
+@keyframes wa-glow {
+    0%, 100% {
+        box-shadow: 0 8px 20px rgba(37, 211, 102, 0.35);
+    }
+    50% {
+        box-shadow: 0 8px 28px rgba(37, 211, 102, 0.6);
+    }
+}
+
+.whatsapp-fab {
+    animation: wa-glow 2.4s ease-in-out infinite;
+}

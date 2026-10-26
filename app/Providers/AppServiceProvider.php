@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\View\Components\MobileNavLink;
 use App\View\Components\NavLink;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -23,6 +24,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
+        Schema::defaultStringLength(191);
+
         // Share cart count with all views
         View::composer('*', function ($view) {
             $cart = json_decode(request()->cookie('cart', '[]'), true);
