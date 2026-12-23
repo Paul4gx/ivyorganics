@@ -56,9 +56,21 @@
                 @endforeach
             </ul>
 
-            <aside aria-labelledby="cart-summary-heading" class="lg:sticky lg:top-28 lg:self-start">
+            <aside aria-labelledby="cart-summary-heading" class="lg:sticky lg:top-36 lg:self-start">
                 <div class="rounded-card bg-cream-50 p-6 ring-1 ring-inset ring-cream-300">
                     <h2 id="cart-summary-heading" class="text-h3 font-semibold">Summary</h2>
+                    @if($quote['free_delivery_progress'] !== null)
+                        <div class="mt-4 rounded-lg bg-forest-50 px-4 py-3 text-sm text-forest-900">
+                            @if($quote['free_delivery'])
+                                <p class="font-medium">Your order qualifies for free delivery.</p>
+                            @else
+                                <p>Spend <strong>{{ $quote['free_delivery_remaining_formatted'] }}</strong> more for free delivery.</p>
+                            @endif
+                            <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-forest-100" role="presentation">
+                                <div class="h-full rounded-full bg-forest-700" style="width: {{ $quote['free_delivery_progress'] }}%"></div>
+                            </div>
+                        </div>
+                    @endif
                     <dl class="mt-4 space-y-3 text-sm">
                         <div class="flex justify-between">
                             <dt class="text-ink-muted">Subtotal</dt>
@@ -66,10 +78,15 @@
                         </div>
                         <div class="flex justify-between">
                             <dt class="text-ink-muted">Delivery</dt>
-                            <dd class="text-ink-muted">Calculated at checkout</dd>
+                            <dd class="text-ink-muted">
+                                @if(! $quote['needs_delivery']) No delivery needed
+                                @elseif($quote['free_delivery']) Free
+                                @else Calculated at checkout
+                                @endif
+                            </dd>
                         </div>
                     </dl>
-                    <x-ui.button :href="route('checkout')" size="lg" class="mt-6 w-full">Go to checkout</x-ui.button>
+                    <x-ui.button :href="route('checkout')" size="lg" class="mt-6 w-full" data-fab-avoid>Go to checkout</x-ui.button>
                     <a href="{{ route('products.index') }}" class="btn-ghost mt-2 w-full">Continue shopping</a>
                 </div>
             </aside>

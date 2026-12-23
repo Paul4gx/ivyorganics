@@ -32,6 +32,13 @@ class AppServiceProvider extends ServiceProvider
             $view->with('cartCount', app(Cart::class)->count(request()));
         });
 
+        // Categories with something to buy, for the header and footer
+        View::composer(['components.navbar', 'components.footer'], function ($view) {
+            $view->with('navCategories', once(fn () => collect(\App\Models\Product::categories())
+                ->only(\App\Models\Product::active()->physical()->distinct()->pluck('category')->all())
+                ->all()));
+        });
+
         // // Blade components
         // Blade::component('nav-link', NavLink::class);
         // Blade::component('mobile-nav-link', MobileNavLink::class);

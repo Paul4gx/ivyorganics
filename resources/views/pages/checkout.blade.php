@@ -13,6 +13,7 @@
 @section('content')
 <section class="page-container pb-section pt-10 md:pt-14">
     <h1 class="text-h1 font-bold">Checkout</h1>
+    <p class="mt-2 text-ink-muted">No account needed. Fill in your details and pay securely with Paystack.</p>
     <div class="mt-8 grid gap-10 lg:grid-cols-[1fr_24rem] lg:gap-14">
         <!-- Checkout Form -->
         <div>
@@ -112,13 +113,26 @@
                     @error('terms')<p id="terms-error" class="field-error">{{ $message }}</p>@enderror
                 </div>
 
-                <button type="submit" id="checkout-submit" class="btn-primary btn-lg w-full">Pay securely with Paystack</button>
+                <div class="mb-4 rounded-lg bg-cream-100 px-4 py-3" aria-live="polite">
+                    <div class="flex items-baseline justify-between gap-4">
+                        <span class="font-medium text-ink">Total to pay</span>
+                        <span class="text-lg font-semibold tabular-nums text-forest-900" id="pay-total">{{ $quote['total_formatted'] }}</span>
+                    </div>
+                    <p class="mt-0.5 text-sm text-ink-muted" id="pay-shipping">
+                        @if(! $quote['needs_delivery']) No delivery fee for courses.
+                        @elseif($quote['free_delivery']) Includes free delivery.
+                        @elseif($quote['shipping_ready']) Includes {{ $quote['shipping_formatted'] }} delivery.
+                        @else Choose your state to see the delivery cost.
+                        @endif
+                    </p>
+                </div>
+                <button type="submit" id="checkout-submit" data-fab-avoid class="btn-primary btn-lg w-full">Pay securely with Paystack</button>
                 <p class="mt-3 flex items-center justify-center gap-2 text-center text-sm text-ink-muted"><i class="fas fa-lock text-xs" aria-hidden="true"></i> You'll be redirected to Paystack to complete payment.</p>
             </form>
         </div>
 
         <!-- Order Summary -->
-        <aside aria-labelledby="order-summary-heading" class="lg:sticky lg:top-28 lg:self-start">
+        <aside aria-labelledby="order-summary-heading" class="lg:sticky lg:top-36 lg:self-start">
             <div class="rounded-card bg-cream-50 p-6 ring-1 ring-inset ring-cream-300" id="order-summary" aria-live="polite">
                 <h2 id="order-summary-heading" class="mb-4 text-h3 font-semibold">Your order</h2>
                 <div class="mb-4 border-b hairline pb-4" id="summary-items">
@@ -230,6 +244,14 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('summary-subtotal').textContent = quote.subtotal_formatted;
         document.getElementById('summary-shipping').textContent = quote.shipping_ready ? quote.shipping_formatted : 'Select a state';
         document.getElementById('summary-total').textContent = quote.total_formatted;
+        document.getElementById('pay-total').textContent = quote.total_formatted;
+        document.getElementById('pay-shipping').textContent = !quote.needs_delivery
+            ? 'No delivery fee for courses.'
+            : quote.free_delivery
+                ? 'Includes free delivery.'
+                : quote.shipping_ready
+                    ? 'Includes ' + quote.shipping_formatted + ' delivery.'
+                    : 'Choose your state to see the delivery cost.';
         document.getElementById('summary-currency').textContent = 'Charged in ' + (quote.currency === 'NGN' ? 'Nigerian naira (NGN)' : 'US dollars (USD)') + '.';
         document.querySelectorAll('[data-currency-label]').forEach(function (label) {
             label.textContent = (quote.currency === 'NGN' ? '₦ ' : '$ ') + quote.currency;
@@ -270,6 +292,52 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    function fieldMessage(field) {
+        if (field.type === 'checkbox') return 'Please accept the terms and privacy policy to continue.';
+        if (field.validity.valueMissing) {
+            const label = form.querySelector('label[for="' + field.id + '"]');
+            const name = label ? label.textContent.replace('*', '').replace('(optional)', '').trim() : 'This field';
+            return field.tagName === 'SELECT' ? 'Please choose your ' + name.toLowerCase() + '.' : 'Please enter your ' + name.toLowerCase() + '.';
+        }
+        if (field.validity.typeMismatch && field.type === 'email') return 'Please enter a valid email address, like name@example.com.';
+        return field.validationMessage;
+    }
+
+    function setFieldError(field, message) {
+        const id = (field.id || field.name) + '-error';
+        let error = document.getElementById(id);
+        const container = field.type === 'checkbox' ? field.closest('label').parentElement : field.parentElement;
+
+        if (!message) {
+            field.removeAttribute('aria-invalid');
+            if (error) error.remove();
+            return;
+        }
+        if (!error) {
+            error = document.createElement('p');
+            error.id = id;
+            error.className = 'field-error';
+            container.appendChild(error);
+        }
+        error.textContent = message;
+        field.setAttribute('aria-invalid', 'true');
+        field.setAttribute('aria-describedby', id);
+    }
+
+    function showInlineErrors() {
+        const invalid = Array.from(form.querySelectorAll('input, select, textarea')).filter(function (field) {
+            const bad = !field.checkValidity();
+            setFieldError(field, bad ? fieldMessage(field) : '');
+            return bad;
+        });
+        if (invalid.length) invalid[0].focus();
+    }
+
+    form.addEventListener('change', function (event) {
+        const field = event.target;
+        if (field.getAttribute('aria-invalid') === 'true' && field.checkValidity()) setFieldError(field, '');
+    });
+
     countrySelect.addEventListener('change', function () {
         renderStateField(countrySelect.value);
         requestQuote();
@@ -287,7 +355,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         if (!form.checkValidity()) {
             event.preventDefault();
-            form.reportValidity();
+            showInlineErrors();
             return;
         }
         form.dataset.submitting = 'true';

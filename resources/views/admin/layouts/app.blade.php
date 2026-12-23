@@ -42,6 +42,12 @@
                             <x-nav-link :href="route('admin.shipping.index')" :active="request()->routeIs('admin.shipping.*')">
                                 Shipping
                             </x-nav-link>
+                            <x-nav-link :href="route('admin.reviews.index')" :active="request()->routeIs('admin.reviews.*')">
+                                Reviews
+                            </x-nav-link>
+                            <x-nav-link :href="route('admin.settings.edit')" :active="request()->routeIs('admin.settings.*')">
+                                Settings
+                            </x-nav-link>
                         </div>
                         
                     </div>
@@ -103,6 +109,12 @@
                             </x-responsive-nav-link>
                             <x-responsive-nav-link :href="route('admin.shipping.index')" :active="request()->routeIs('admin.shipping.*')">
                                 Shipping
+                            </x-responsive-nav-link>
+                            <x-responsive-nav-link :href="route('admin.reviews.index')" :active="request()->routeIs('admin.reviews.*')">
+                                Reviews
+                            </x-responsive-nav-link>
+                            <x-responsive-nav-link :href="route('admin.settings.edit')" :active="request()->routeIs('admin.settings.*')">
+                                Settings
                             </x-responsive-nav-link>
         </div>
 

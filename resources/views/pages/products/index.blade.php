@@ -1,46 +1,67 @@
 @extends('layouts.main')
 
-@section('title', $category ? $categories[$category] : 'Products')
+@php
+    $heading = $category ? $categories[$category] : ($concern ? 'Shop for '.Str::lower($concerns[$concern] ?? '') : 'Shop all products');
+    $filterUrl = fn (array $changes) => route('products.index', array_filter(array_merge(
+        ['q' => $search ?: null, 'category' => $category, 'concern' => $concern, 'sort' => $sort !== 'newest' ? $sort : null],
+        $changes
+    )));
+    $chip = 'inline-flex min-h-tap shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-sm transition';
+    $chipOn = 'border-forest-700 bg-forest-700 text-white';
+    $chipOff = 'border-cream-300 bg-white text-ink hover:border-forest-600';
+@endphp
+
+@section('title', $category ? $categories[$category] : ($concern ? ($concerns[$concern] ?? 'Products') : 'Products'))
 
 @section('content')
     <section class="border-b hairline">
-        <div class="page-container py-10 md:py-14">
+        <div class="page-container py-8 md:py-12">
             <p class="eyebrow">The collection</p>
-            <h1 class="mt-3 text-h1 font-bold">{{ $category ? $categories[$category] : 'Shop all products' }}</h1>
-            <p class="mt-3 max-w-2xl text-ink-muted">Each product is crafted with care using the finest organic ingredients nature has to offer.</p>
+            <h1 class="mt-3 text-h1 font-bold">{{ $heading }}</h1>
         </div>
     </section>
 
-    <section class="page-container pt-8">
-        <form method="GET" action="{{ route('products.index') }}" id="product-filters" role="search" class="grid grid-cols-2 gap-3 md:grid-cols-[1fr_13rem_13rem_auto] md:items-end">
-            <div class="col-span-2 md:col-span-1">
+    <section class="page-container pt-6">
+        <form method="GET" action="{{ route('products.index') }}" id="product-filters" role="search" class="flex flex-col gap-3 md:flex-row md:items-end">
+            @if($category)<input type="hidden" name="category" value="{{ $category }}">@endif
+            @if($concern)<input type="hidden" name="concern" value="{{ $concern }}">@endif
+            <div class="flex-1">
                 <label for="search-products" class="field-label">Search</label>
-                <div class="relative">
-                    <input type="search" id="search-products" name="q" value="{{ $search }}" placeholder="Search by name or ingredient" class="field-input pl-10">
-                    <i class="fas fa-search pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted" aria-hidden="true"></i>
+                <div class="mt-1 flex gap-2">
+                    <input type="search" id="search-products" name="q" value="{{ $search }}" placeholder="Search by name or ingredient" class="field-input">
+                    <button type="submit" class="btn-primary shrink-0">Search</button>
                 </div>
             </div>
-            <div>
-                <label for="category-filter" class="field-label">Category</label>
-                <select id="category-filter" name="category" class="field-input">
-                    <option value="">All categories</option>
-                    @foreach($categories as $key => $label)
-                        <option value="{{ $key }}" @selected($category === $key)>{{ $label }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div>
+            <div class="md:w-56">
                 <label for="sort-filter" class="field-label">Sort by</label>
-                <select id="sort-filter" name="sort" class="field-input">
+                <select id="sort-filter" name="sort" class="field-input mt-1">
                     @foreach($sorts as $key => $label)
                         <option value="{{ $key }}" @selected($sort === $key)>{{ $label }}</option>
                     @endforeach
                 </select>
             </div>
-            <button type="submit" class="btn-primary col-span-2 md:col-span-1">Apply</button>
         </form>
 
-        <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-b hairline pb-4 text-sm text-ink-muted">
+        <nav aria-label="Categories" class="mt-5">
+            <ul class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+                <li><a href="{{ $filterUrl(['category' => null]) }}" @if(! $category) aria-current="page" @endif class="{{ $chip }} {{ $category ? $chipOff : $chipOn }}">All</a></li>
+                @foreach($chipCategories as $key => $label)
+                    <li><a href="{{ $filterUrl(['category' => $key]) }}" @if($category === $key) aria-current="page" @endif class="{{ $chip }} {{ $category === $key ? $chipOn : $chipOff }}">{{ $label }}</a></li>
+                @endforeach
+            </ul>
+        </nav>
+
+        @if($concerns)
+            <nav aria-label="Concerns" class="mt-3">
+                <ul class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+                    @foreach($concerns as $key => $label)
+                        <li><a href="{{ $filterUrl(['concern' => $concern === $key ? null : $key]) }}" @if($concern === $key) aria-current="page" @endif class="{{ $chip }} {{ $concern === $key ? $chipOn : $chipOff }}">{{ $label }}@if($concern === $key)<span class="sr-only"> (remove filter)</span>@endif</a></li>
+                    @endforeach
+                </ul>
+            </nav>
+        @endif
+
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-b hairline pb-4 text-sm text-ink-muted">
             <p aria-live="polite">
                 @if($products->total() > 0)
                     Showing {{ $products->firstItem() }}–{{ $products->lastItem() }} of {{ $products->total() }} {{ Str::plural('product', $products->total()) }}
@@ -73,7 +94,7 @@
                     @if($search !== '')
                         We couldn't find anything for “{{ $search }}”{{ $category ? ' in '.$categories[$category] : '' }}. Try a shorter word, or browse everything.
                     @else
-                        There are no products in this category yet. Browse the full collection instead.
+                        There are no products here yet. Browse the full collection instead.
                     @endif
                 </p>
                 <div class="mt-8 flex flex-wrap justify-center gap-3">
@@ -97,10 +118,8 @@ productFilters.addEventListener('submit', function () {
     });
 });
 
-document.querySelectorAll('#category-filter, #sort-filter').forEach(function (select) {
-    select.addEventListener('change', function () {
-        productFilters.requestSubmit();
-    });
+document.getElementById('sort-filter').addEventListener('change', function () {
+    productFilters.requestSubmit();
 });
 </script>
 @endpush

@@ -23,6 +23,26 @@ class CartController extends Controller
         return view('pages.cart', compact('products', 'quote', 'prices'));
     }
 
+    /**
+     * The cart drawer body, rendered on the server so prices match checkout.
+     */
+    public function drawer(Request $request, CheckoutPricing $pricing, CurrencyService $currency)
+    {
+        $products = $this->cart->lines($request);
+        $quote = $pricing->format($pricing->quote($products, null, null, $currency->getCurrentCurrency($request)));
+        $prices = collect($quote['items'])->keyBy('id');
+
+        $suggestions = $products
+            ->flatMap(fn (Product $product) => $product->isCourse() ? [] : $product->pairsWell(3, $products->pluck('id')->all()))
+            ->unique('id')
+            ->take(3)
+            ->values();
+
+        return response()
+            ->view('partials.cart-drawer', compact('products', 'quote', 'prices', 'suggestions'))
+            ->header('Cache-Control', 'no-store');
+    }
+
     public function add(Request $request, $id)
     {
         $product = Product::active()->findOrFail($id);
@@ -55,6 +75,10 @@ class CartController extends Controller
 
         $items = $this->cart->set($this->cart->items($request), (int) $id, (int) $validated['quantity']);
 
+        if ($request->expectsJson()) {
+            return $this->jsonCart($items);
+        }
+
         return back()
             ->with('success', 'Cart updated')
             ->withCookie($this->cart->cookie($items));
@@ -64,8 +88,20 @@ class CartController extends Controller
     {
         $items = $this->cart->set($this->cart->items($request), (int) $id, 0);
 
+        if ($request->expectsJson()) {
+            return $this->jsonCart($items);
+        }
+
         return back()
             ->with('success', 'Product removed from cart!')
             ->withCookie($this->cart->cookie($items));
+    }
+
+    private function jsonCart(array $items)
+    {
+        return response()->json([
+            'success' => true,
+            'count' => collect($items)->sum('quantity'),
+        ])->withCookie($this->cart->cookie($items));
     }
 }

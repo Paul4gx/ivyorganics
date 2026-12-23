@@ -78,6 +78,33 @@
         </section>
     @endif
 
+    {{-- Shop by concern: only concerns that have tagged, active products --}}
+    @if($concerns->isNotEmpty())
+        <section class="section border-t hairline" aria-labelledby="concerns-heading">
+            <div class="page-container">
+                <p class="eyebrow">Shop by concern</p>
+                <h2 id="concerns-heading" class="mt-3 text-h2 font-bold">What would you like help with?</h2>
+
+                <ul class="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
+                    @foreach($concerns as $concern)
+                        <li>
+                            <a href="{{ route('products.index', ['concern' => $concern['key']]) }}"
+                               class="group flex h-full items-center gap-4 rounded-card bg-white p-3 ring-1 ring-inset ring-cream-300 transition hover:ring-forest-600 sm:p-4">
+                                @if($concern['image'])
+                                    <img src="{{ asset('storage/'.$concern['image']) }}" alt="" width="64" height="64" loading="lazy" class="h-14 w-14 shrink-0 rounded-lg object-contain sm:h-16 sm:w-16">
+                                @endif
+                                <span>
+                                    <span class="block font-semibold leading-snug text-forest-900 group-hover:underline group-hover:underline-offset-4">{{ $concern['label'] }}</span>
+                                    <span class="text-sm text-ink-muted">{{ $concern['count'] }} {{ Str::plural('product', $concern['count']) }}</span>
+                                </span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        </section>
+    @endif
+
     {{-- Featured products --}}
     <section class="section border-t hairline bg-cream-50" aria-labelledby="featured-heading">
         <div class="page-container">
@@ -96,6 +123,21 @@
             </div>
         </div>
     </section>
+
+    {{-- Bundles: savings badge only when worked out from real item prices --}}
+    @if($bundles->isNotEmpty())
+        <section class="section border-t hairline" aria-labelledby="bundles-heading">
+            <div class="page-container">
+                <p class="eyebrow">Bundles</p>
+                <h2 id="bundles-heading" class="mt-3 text-h2 font-bold">Complete routines in one order</h2>
+                <div class="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-3">
+                    @foreach($bundles as $bundle)
+                        <x-ui.product-card :product="$bundle" :savings="bundle_savings_formatted($bundle)" />
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
 
     {{-- Values: kept to statements the business already makes; certification claims await client confirmation. --}}
     <section class="section bg-forest-900 text-cream-100" aria-labelledby="values-heading">
@@ -116,6 +158,85 @@
                     <dd class="mt-3 leading-relaxed text-forest-100">Not sure what suits your skin or hair? Message us on WhatsApp and we will help you choose.</dd>
                 </div>
             </dl>
+        </div>
+    </section>
+
+    {{-- Brand story: written by the client in admin settings --}}
+    @if($brandStory)
+        <section class="section" aria-labelledby="story-heading">
+            <div class="page-container max-w-3xl">
+                <p class="eyebrow">Our story</p>
+                <h2 id="story-heading" class="mt-3 text-h2 font-bold">Why we started Ivy Organics</h2>
+                <div class="mt-6 space-y-4 text-lg leading-relaxed text-ink-muted">
+                    @foreach(preg_split('/\R{2,}/', trim($brandStory)) as $paragraph)
+                        <p>{{ $paragraph }}</p>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- Reviews: approved reviews from verified buyers only --}}
+    @if($reviews->isNotEmpty())
+        <section class="section border-t hairline bg-cream-50" aria-labelledby="reviews-heading">
+            <div class="page-container">
+                <p class="eyebrow">Reviews</p>
+                <h2 id="reviews-heading" class="mt-3 text-h2 font-bold">From verified buyers</h2>
+                <ul class="mt-10 grid gap-6 md:grid-cols-3">
+                    @foreach($reviews as $review)
+                        <li class="flex flex-col rounded-card bg-white p-6 ring-1 ring-inset ring-cream-300">
+                            <x-ui.stars :rating="$review->rating" />
+                            <p class="mt-4 line-clamp-6 flex-1 text-ink">{{ $review->body }}</p>
+                            <p class="mt-4 text-sm text-ink-muted">
+                                {{ $review->name }} on
+                                <a href="{{ route('products.show', $review->product_id) }}" class="text-forest-800 underline underline-offset-4">{{ $review->product->name }}</a>
+                            </p>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        </section>
+    @endif
+
+    {{-- FAQ: answers come from how the shop actually works --}}
+    <section class="section border-t hairline" aria-labelledby="faq-heading">
+        <div class="page-container max-w-3xl">
+            <p class="eyebrow">FAQ</p>
+            <h2 id="faq-heading" class="mt-3 text-h2 font-bold">Good to know</h2>
+            <div class="mt-8 border-t hairline">
+                <x-ui.accordion title="How much is delivery?">
+                    <p>
+                        Delivery depends on your state in Nigeria, or your country if you are abroad.
+                        The exact cost is shown at checkout before you pay.
+                    </p>
+                    @if($faq['freeDeliveryNgn'])
+                        <p class="mt-2">Delivery in Nigeria is free on orders over {{ app(\App\Services\CurrencyService::class)->formatAmount($faq['freeDeliveryNgn'], 'NGN') }}.</p>
+                    @endif
+                    @if($faq['freeDeliveryUsd'])
+                        <p class="mt-2">International delivery is free on orders over {{ app(\App\Services\CurrencyService::class)->formatAmount($faq['freeDeliveryUsd'], 'USD') }}.</p>
+                    @endif
+                </x-ui.accordion>
+                @if($faq['estimates'])
+                    <x-ui.accordion title="How long does delivery take?">
+                        <ul class="space-y-1">
+                            @foreach($faq['estimates'] as $region => $estimate)
+                                <li><span class="font-medium text-ink">{{ $region }}:</span> {{ $estimate }}</li>
+                            @endforeach
+                        </ul>
+                    </x-ui.accordion>
+                @endif
+                <x-ui.accordion title="How do I pay?">
+                    <p>You pay securely online with Paystack. Mastercard, Visa and Verve cards are accepted. Orders in Nigeria are charged in naira{{ $faq['international'] ? ', and international orders in US dollars' : '' }}.</p>
+                </x-ui.accordion>
+                @if($faq['international'])
+                    <x-ui.accordion title="Do you deliver outside Nigeria?">
+                        <p>Yes. Choose your country at checkout to see if we deliver there and what it costs.</p>
+                    </x-ui.accordion>
+                @endif
+                <x-ui.accordion title="Not sure which product is right for you?">
+                    <p>Message us on WhatsApp with a little about your skin or hair and we will help you choose.</p>
+                </x-ui.accordion>
+            </div>
         </div>
     </section>
 @endsection

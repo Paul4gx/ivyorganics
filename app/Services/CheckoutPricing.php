@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Setting;
 use App\Models\ShippingCountry;
 use Illuminate\Support\Collection;
 
@@ -95,7 +96,17 @@ class CheckoutPricing
         })->values();
 
         $subtotal = round($items->sum('line_total'), 2);
-        $shipping = $country ? $this->shippingFee($country, $stateName) : null;
+        $needsDelivery = $lines->contains(fn ($product) => ($product->type ?? 'product') !== 'course');
+
+        $threshold = Setting::freeDeliveryThreshold($currency);
+        $freeDelivery = ! $needsDelivery || ($threshold !== null && $subtotal >= $threshold);
+
+        $shipping = match (true) {
+            $freeDelivery => 0.0,
+            (bool) $country => $this->shippingFee($country, $stateName),
+            default => null,
+        };
+
         $total = round($subtotal + ($shipping ?? 0), 2);
 
         return [
@@ -104,6 +115,12 @@ class CheckoutPricing
             'subtotal' => $subtotal,
             'shipping' => $shipping,
             'shipping_ready' => $shipping !== null,
+            'needs_delivery' => $needsDelivery,
+            'free_delivery' => $needsDelivery && $freeDelivery,
+            'free_delivery_threshold' => $needsDelivery ? $threshold : null,
+            'free_delivery_remaining' => $needsDelivery && $threshold !== null && ! $freeDelivery
+                ? round($threshold - $subtotal, 2)
+                : null,
             'total' => $total,
         ];
     }
@@ -122,7 +139,21 @@ class CheckoutPricing
             'subtotal_formatted' => $this->currency->formatAmount($quote['subtotal'], $currency),
             'shipping' => $quote['shipping'],
             'shipping_ready' => $quote['shipping_ready'],
-            'shipping_formatted' => $quote['shipping_ready'] ? $this->currency->formatAmount($quote['shipping'], $currency) : null,
+            'shipping_formatted' => match (true) {
+                ! $quote['needs_delivery'] => 'No delivery needed',
+                $quote['free_delivery'] => 'Free',
+                $quote['shipping_ready'] => $this->currency->formatAmount($quote['shipping'], $currency),
+                default => null,
+            },
+            'needs_delivery' => $quote['needs_delivery'],
+            'free_delivery' => $quote['free_delivery'],
+            'free_delivery_remaining' => $quote['free_delivery_remaining'],
+            'free_delivery_remaining_formatted' => $quote['free_delivery_remaining'] !== null
+                ? $this->currency->formatAmount($quote['free_delivery_remaining'], $currency)
+                : null,
+            'free_delivery_progress' => $quote['free_delivery_threshold']
+                ? min(100, (int) floor($quote['subtotal'] / $quote['free_delivery_threshold'] * 100))
+                : null,
             'total' => $quote['total'],
             'total_formatted' => $this->currency->formatAmount($quote['total'], $currency),
         ];

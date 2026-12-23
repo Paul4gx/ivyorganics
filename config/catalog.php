@@ -32,6 +32,28 @@ return [
         'full-package' => 'package',
     ],
 
+    /*
+    | Skin and hair concerns used for "Shop by concern". Products are tagged
+    | in admin; a concern with no active products is hidden.
+    */
+
+    'concerns' => [
+        'acne-dark-spots' => 'Acne & dark spots',
+        'hair-loss' => 'Hair loss',
+        'dry-skin' => 'Dry skin',
+        'wellness' => 'General wellness',
+    ],
+
+    /*
+    | Product types. Courses are sold on the Academy page, are not listed in
+    | the shop and never add a delivery fee.
+    */
+
+    'types' => [
+        'product' => 'Physical product',
+        'course' => 'Academy course (no delivery)',
+    ],
+
     'sorts' => [
         'newest' => 'Newest',
         'price_asc' => 'Price: low to high',

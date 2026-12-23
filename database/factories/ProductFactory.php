@@ -31,4 +31,22 @@ class ProductFactory extends Factory
     {
         return $this->state(fn () => ['is_active' => false]);
     }
+
+    public function course(): static
+    {
+        return $this->state(fn () => ['type' => 'course', 'category' => 'package']);
+    }
+
+    /**
+     * @param  array<int, \App\Models\Product|array{0: \App\Models\Product, 1: int}>  $items
+     */
+    public function bundleOf(array $items): static
+    {
+        return $this->state(fn () => [
+            'category' => 'package',
+            'bundle_items' => collect($items)->map(fn ($item) => is_array($item)
+                ? ['id' => $item[0]->id, 'quantity' => $item[1]]
+                : ['id' => $item->id, 'quantity' => 1])->all(),
+        ]);
+    }
 }

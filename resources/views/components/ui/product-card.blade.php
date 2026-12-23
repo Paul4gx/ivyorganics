@@ -1,11 +1,15 @@
-@props(['product', 'eager' => false])
+@props(['product', 'eager' => false, 'savings' => null])
 
 @php
     $url = route('products.show', $product->id);
+    $eyebrow = $product->isCourse() ? 'Academy' : ($product->isBundle() ? 'Bundle' : $product->category_label);
 @endphp
 
 <article {{ $attributes->class('group relative flex flex-col') }}>
-    <div class="overflow-hidden rounded-card bg-white ring-1 ring-inset ring-cream-300">
+    <div class="relative overflow-hidden rounded-card bg-white ring-1 ring-inset ring-cream-300">
+        @if($savings)
+            <x-ui.badge tone="clay" class="absolute left-3 top-3 z-[1]">Save {{ $savings }}</x-ui.badge>
+        @endif
         {{-- object-contain: many product photos carry label text that cropping would cut off. --}}
         <img src="{{ asset('storage/'.$product->image) }}" alt="{{ $product->name }}"
              width="500" height="500" decoding="async" @unless($eager) loading="lazy" @endunless
@@ -13,8 +17,8 @@
     </div>
 
     <div class="mt-4 flex flex-1 flex-col">
-        @if($product->category_label)
-            <p class="eyebrow">{{ $product->category_label }}</p>
+        @if($eyebrow)
+            <p class="eyebrow">{{ $eyebrow }}</p>
         @endif
         <h3 class="mt-1.5 text-lg font-semibold leading-snug">
             {{-- The stretched link makes the whole card clickable; the form below sits above it. --}}

@@ -15,9 +15,10 @@
                 <h2 id="footer-shop" class="text-eyebrow uppercase text-forest-200">Shop</h2>
                 <ul class="mt-4 space-y-1">
                     <li><a href="{{ route('products.index') }}" class="inline-block py-1.5 text-cream-100 hover:text-white hover:underline hover:underline-offset-4">All products</a></li>
-                    @foreach(\App\Models\Product::categories() as $key => $label)
+                    @foreach($navCategories as $key => $label)
                         <li><a href="{{ route('products.index', ['category' => $key]) }}" class="inline-block py-1.5 text-cream-100 hover:text-white hover:underline hover:underline-offset-4">{{ $label }}</a></li>
                     @endforeach
+                    <li><a href="{{ route('academy') }}" class="inline-block py-1.5 text-cream-100 hover:text-white hover:underline hover:underline-offset-4">Academy</a></li>
                 </ul>
             </nav>
 

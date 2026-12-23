@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
     @stack('styles')
 </head>
-<body>
+<body data-page="{{ request()->route()?->getName() }}">
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-full focus:bg-forest-800 focus:px-5 focus:py-3 focus:text-white">Skip to content</a>
     <p id="cart-status" class="sr-only" role="status" aria-live="polite"></p>
     <!-- Navigation -->
@@ -27,6 +27,13 @@
     <!-- Footer -->
     @include('components.footer')
     @include('components.whatsapp-widget')
+    @unless(request()->routeIs('cart', 'checkout'))
+        <x-ui.drawer name="cart" title="Your cart">
+            <div id="cart-drawer-body" data-url="{{ route('cart.drawer') }}" class="flex min-h-full flex-col">
+                <p class="py-6 text-ink-muted">Loading your cart…</p>
+            </div>
+        </x-ui.drawer>
+    @endunless
     <!-- Scripts -->
 
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
