@@ -42,7 +42,7 @@ export function initQuickAdd() {
             if (label) label.textContent = 'Added';
             announce(data.message || 'Added to cart');
             window.dispatchEvent(new CustomEvent('cart:updated', {
-                detail: { ...data, source: inDrawer ? 'drawer' : 'page', reload: inDrawer },
+                detail: { ...data, form, source: inDrawer ? 'drawer' : 'page', reload: inDrawer },
             }));
         } catch (error) {
             if (label) label.textContent = 'Try again';

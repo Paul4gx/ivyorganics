@@ -17,5 +17,5 @@
    data-whatsapp-fab
    style="bottom: calc(1.25rem + var(--fab-offset, 0px))"
    class="fixed right-5 z-[60] flex h-14 w-14 items-center justify-center rounded-full bg-[#1DA851] text-white shadow-lift transition-[opacity,background-color,bottom] duration-200 hover:bg-[#178F44] data-[covering]:pointer-events-none data-[covering]:opacity-0">
-    <i class="fab fa-whatsapp text-3xl" aria-hidden="true"></i>
+    <x-icon name="whatsapp" class="h-8 w-8" />
 </a>

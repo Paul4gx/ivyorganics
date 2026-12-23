@@ -1,6 +1,7 @@
 @extends('layouts.main')
 
 @section('title', 'Your Cart')
+@section('robots', 'noindex, follow')
 
 @section('content')
 <section class="page-container pb-section pt-10 md:pt-14">
@@ -11,15 +12,15 @@
             <ul class="divide-y divide-cream-300 border-y hairline">
                 @foreach($products as $product)
                     <li class="flex gap-4 py-6 sm:gap-6">
-                        <a href="{{ route('products.show', $product['id']) }}" class="w-24 shrink-0 self-start overflow-hidden rounded-card bg-white ring-1 ring-inset ring-cream-300 sm:w-32" tabindex="-1" aria-hidden="true">
-                            <img src="{{ asset('storage/'.$product['image']) }}" alt="" width="500" height="500" loading="lazy" class="aspect-square w-full object-contain">
+                        <a href="{{ route('products.show', $product) }}" class="w-24 shrink-0 self-start overflow-hidden rounded-card bg-white ring-1 ring-inset ring-cream-300 sm:w-32" tabindex="-1" aria-hidden="true">
+                            <img {{ product_image_attrs($product['image'], '128px') }} alt="" width="500" height="500" loading="lazy" class="aspect-square w-full object-contain">
                         </a>
 
                         <div class="flex min-w-0 flex-1 flex-col">
                             <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
                                 <div class="min-w-0">
                                     <h2 class="font-playfair text-lg font-semibold leading-snug">
-                                        <a href="{{ route('products.show', $product['id']) }}" class="hover:underline hover:underline-offset-4">{{ $product['name'] }}</a>
+                                        <a href="{{ route('products.show', $product) }}" class="hover:underline hover:underline-offset-4">{{ $product['name'] }}</a>
                                     </h2>
                                     @if($product['size'])
                                         <p class="mt-0.5 text-sm text-ink-muted">{{ $product['size'] }}</p>

@@ -1,6 +1,7 @@
 @extends('layouts.main')
 
 @section('title', 'Academy')
+@section('meta_description', 'Ivy Organics Academy: practical courses for starting and growing your own skin and hair care brand. Digital access, no delivery needed.')
 
 @section('content')
     <section class="border-b hairline">

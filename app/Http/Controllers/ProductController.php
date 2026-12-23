@@ -58,6 +58,10 @@ class ProductController extends Controller
 
     public function show(Request $request, Product $product, Cart $cart)
     {
+        if ((string) $request->route()->originalParameter('product') !== (string) $product->getRouteKey()) {
+            return redirect()->to(route('products.show', array_merge(['product' => $product], $request->query())), 301);
+        }
+
         $cartItem = collect($cart->items($request))->firstWhere('id', $product->id);
         $product->quantity = $cartItem['quantity'] ?? 0;
 

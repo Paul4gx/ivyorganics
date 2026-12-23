@@ -10,7 +10,7 @@
         <div class="flex h-14 items-center justify-between gap-3 md:h-20 md:gap-6">
             <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-2">
                 <span class="flex h-8 w-8 items-center justify-center rounded-full bg-forest-700 text-white sm:h-9 sm:w-9">
-                    <i class="fas fa-leaf text-sm" aria-hidden="true"></i>
+                    <x-icon name="leaf" class="h-4 w-4" />
                 </span>
                 <span class="whitespace-nowrap font-playfair text-xl font-bold tracking-tight text-forest-800 sm:text-2xl">Ivy Organics</span>
             </a>
@@ -29,7 +29,7 @@
                 <x-nav-link href="{{ route('academy') }}" :active="request()->routeIs('academy')">Academy</x-nav-link>
                 <x-currency-selector />
                 <a href="{{ route('cart') }}" data-cart-link class="relative inline-flex h-tap w-tap items-center justify-center rounded-full text-forest-900 hover:bg-cream-100">
-                    <i class="fas fa-shopping-bag text-lg" aria-hidden="true"></i>
+                    <x-icon name="bag" class="h-5 w-5" />
                     <span class="sr-only">Cart</span>
                     <span data-cart-count @if($cartCount < 1) hidden @endif class="absolute right-0 top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-forest-700 px-1 text-xs text-white">{{ $cartCount }}</span>
                 </a>
@@ -43,14 +43,14 @@
                     <svg class="h-5 w-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4" stroke-linecap="round"/></svg>
                 </button>
                 <a href="{{ route('cart') }}" data-cart-link class="relative inline-flex h-tap w-tap items-center justify-center text-forest-900">
-                    <i class="fas fa-shopping-bag text-lg" aria-hidden="true"></i>
+                    <x-icon name="bag" class="h-5 w-5" />
                     <span class="sr-only">Cart</span>
                     <span data-cart-count @if($cartCount < 1) hidden @endif class="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-forest-700 px-0.5 text-[10px] text-white">{{ $cartCount }}</span>
                 </a>
                 <button type="button" x-on:click="mobileMenuOpen = !mobileMenuOpen; searchOpen = false" class="-mr-2 inline-flex h-tap w-tap items-center justify-center rounded-full text-forest-900" id="mobile-menu-button" aria-controls="mobile-menu" x-bind:aria-expanded="mobileMenuOpen.toString()">
                     <span class="sr-only">Menu</span>
-                    <i class="fas fa-bars text-lg" x-show="!mobileMenuOpen" aria-hidden="true"></i>
-                    <i class="fas fa-times text-lg" x-show="mobileMenuOpen" x-cloak aria-hidden="true"></i>
+                    <x-icon name="menu" class="h-5 w-5" x-show="!mobileMenuOpen" />
+                    <x-icon name="close" class="h-5 w-5" x-show="mobileMenuOpen" x-cloak />
                 </button>
             </div>
         </div>

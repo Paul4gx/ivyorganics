@@ -1,6 +1,43 @@
 @extends('layouts.main')
 
-@section('title', 'Home')
+@section('full_title', 'Ivy Organics | Handcrafted Skin, Hair & Wellness Products')
+@section('canonical', route('home'))
+
+@push('preload')
+    <link rel="preload" as="image" href="{{ asset('images/hero.jpg') }}" fetchpriority="high">
+@endpush
+
+@push('structured-data')
+    <script type="application/ld+json">{!! json_encode([
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            array_filter([
+                '@type' => 'Organization',
+                '@id' => route('home').'#organization',
+                'name' => 'Ivy Organics',
+                'url' => route('home'),
+                'logo' => asset('images/favicon.png'),
+                'contactPoint' => config('services.contact.phone') ? [
+                    '@type' => 'ContactPoint',
+                    'telephone' => '+'.preg_replace('/\D+/', '', config('services.contact.phone')),
+                    'contactType' => 'customer service',
+                ] : null,
+            ]),
+            [
+                '@type' => 'WebSite',
+                '@id' => route('home').'#website',
+                'name' => 'Ivy Organics',
+                'url' => route('home'),
+                'publisher' => ['@id' => route('home').'#organization'],
+                'potentialAction' => [
+                    '@type' => 'SearchAction',
+                    'target' => ['@type' => 'EntryPoint', 'urlTemplate' => route('products.index').'?q={search_term_string}'],
+                    'query-input' => 'required name=search_term_string',
+                ],
+            ],
+        ],
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+@endpush
 
 @section('content')
     {{-- Hero --}}
@@ -33,15 +70,15 @@
     <section aria-label="Shopping with Ivy Organics" class="border-b hairline bg-cream-50">
         <ul class="page-container grid gap-4 py-5 text-sm text-ink sm:grid-cols-3 sm:gap-6">
             <li class="flex items-center gap-3">
-                <i class="fas fa-lock text-forest-700" aria-hidden="true"></i>
+                <x-icon name="lock" class="h-4 w-4 text-forest-700" />
                 <span>Secure checkout with Paystack</span>
             </li>
             <li class="flex items-center gap-3">
-                <i class="fas fa-coins text-forest-700" aria-hidden="true"></i>
+                <x-icon name="coins" class="h-4 w-4 text-forest-700" />
                 <span>Pay in naira or US dollars</span>
             </li>
             <li class="flex items-center gap-3">
-                <i class="fab fa-whatsapp text-forest-700" aria-hidden="true"></i>
+                <x-icon name="whatsapp" class="h-4 w-4 text-forest-700" />
                 <span>Questions? We reply on WhatsApp</span>
             </li>
         </ul>
@@ -64,7 +101,7 @@
                             <a href="{{ route('products.index', ['category' => $category['key']]) }}" class="group block">
                                 <div class="overflow-hidden rounded-card bg-white ring-1 ring-inset ring-cream-300">
                                     @if($category['image'])
-                                        <img src="{{ asset('storage/'.$category['image']) }}" alt="" width="500" height="500" loading="lazy" decoding="async"
+                                        <img {{ product_image_attrs($category['image'], '(min-width: 768px) 25vw, 50vw') }} alt="" width="500" height="500" loading="lazy" decoding="async"
                                              class="aspect-square w-full object-contain transition duration-500 ease-calm group-hover:scale-[1.03]">
                                     @endif
                                 </div>
@@ -91,7 +128,7 @@
                             <a href="{{ route('products.index', ['concern' => $concern['key']]) }}"
                                class="group flex h-full items-center gap-4 rounded-card bg-white p-3 ring-1 ring-inset ring-cream-300 transition hover:ring-forest-600 sm:p-4">
                                 @if($concern['image'])
-                                    <img src="{{ asset('storage/'.$concern['image']) }}" alt="" width="64" height="64" loading="lazy" class="h-14 w-14 shrink-0 rounded-lg object-contain sm:h-16 sm:w-16">
+                                    <img {{ product_image_attrs($concern['image'], '64px') }} alt="" width="64" height="64" loading="lazy" class="h-14 w-14 shrink-0 rounded-lg object-contain sm:h-16 sm:w-16">
                                 @endif
                                 <span>
                                     <span class="block font-semibold leading-snug text-forest-900 group-hover:underline group-hover:underline-offset-4">{{ $concern['label'] }}</span>
@@ -189,7 +226,7 @@
                             <p class="mt-4 line-clamp-6 flex-1 text-ink">{{ $review->body }}</p>
                             <p class="mt-4 text-sm text-ink-muted">
                                 {{ $review->name }} on
-                                <a href="{{ route('products.show', $review->product_id) }}" class="text-forest-800 underline underline-offset-4">{{ $review->product->name }}</a>
+                                <a href="{{ route('products.show', $review->product) }}" class="text-forest-800 underline underline-offset-4">{{ $review->product->name }}</a>
                             </p>
                         </li>
                     @endforeach

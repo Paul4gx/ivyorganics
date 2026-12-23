@@ -3,6 +3,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Services\ProductImages;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -128,6 +129,7 @@ class ProductController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
+            'slug' => ['nullable', 'string', 'max:255', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/', 'not_regex:/^\d+$/', Rule::unique('products', 'slug')->ignore($product?->id)],
             'price' => 'required|numeric|min:0',
             'category' => ['required', 'string', Rule::in(array_keys(Product::categories()))],
             'type' => ['required', Rule::in(array_keys(config('catalog.types')))],
@@ -159,7 +161,13 @@ class ProductController extends Controller
         ], [
             'bundle_items.*.id.not_in' => 'A bundle cannot contain itself.',
             'pairs_with.*.not_in' => 'A product cannot pair with itself.',
+            'slug.regex' => 'The web address can only use lowercase letters, numbers and single dashes.',
+            'slug.not_regex' => 'The web address cannot be only numbers.',
         ]);
+
+        if (blank($validated['slug'] ?? null)) {
+            unset($validated['slug']);
+        }
 
         $validated['is_featured'] = $request->boolean('is_featured');
         $validated['features'] = array_values(array_filter($validated['features'] ?? [], 'filled'));
@@ -191,6 +199,8 @@ class ProductController extends Controller
             ->toWebp(80)
             ->save(Storage::disk('public')->path($relativePath));
 
+        ProductImages::makeSmall($relativePath);
+
         return $relativePath;
     }
 
@@ -199,5 +209,6 @@ class ProductController extends Controller
         if ($path && Storage::disk('public')->exists($path)) {
             Storage::disk('public')->delete($path);
         }
+        ProductImages::deleteSmall($path);
     }
 }

@@ -37,6 +37,14 @@
                 <p class="{{ $help }}">Dollar prices are worked out automatically.</p>
             </div>
             <div class="md:col-span-2">
+                <label for="slug" class="block text-sm font-medium text-gray-700">Web address (optional)</label>
+                <div class="mt-1 flex rounded-md shadow-sm">
+                    <span class="inline-flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-50 px-3 text-sm text-gray-500">{{ url('/products') }}/</span>
+                    <input type="text" name="slug" id="slug" value="{{ old('slug', $product->slug) }}" pattern="[a-z0-9]+(-[a-z0-9]+)*" class="block w-full min-w-0 flex-1 rounded-none rounded-r-md border-gray-300 focus:border-indigo-500 focus:ring-indigo-500">
+                </div>
+                <p class="{{ $help }}">Leave empty to create it from the name. Changing it later breaks links people have saved, so only change it if you must.</p>
+            </div>
+            <div class="md:col-span-2">
                 <label for="tagline" class="block text-sm font-medium text-gray-700">Short benefit line</label>
                 <input type="text" name="tagline" id="tagline" value="{{ old('tagline', $product->tagline) }}" required maxlength="255" class="{{ $input }}">
                 <p class="{{ $help }}">One sentence shown under the name on product cards. Avoid medical claims.</p>

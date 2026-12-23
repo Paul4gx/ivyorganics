@@ -4,7 +4,7 @@
             <div class="sm:col-span-2 md:col-span-2">
                 <div class="flex items-center gap-2">
                     <span class="flex h-9 w-9 items-center justify-center rounded-full bg-forest-700 text-white">
-                        <i class="fas fa-leaf text-sm" aria-hidden="true"></i>
+                        <x-icon name="leaf" class="h-4 w-4" />
                     </span>
                     <p class="font-playfair text-xl font-bold text-cream-50">Ivy Organics</p>
                 </div>
@@ -27,24 +27,24 @@
                 <ul class="mt-4 space-y-1">
                     @if(config('services.contact.address'))
                         <li class="flex items-start gap-3 py-1.5">
-                            <i class="fas fa-map-marker-alt mt-1 w-4 text-forest-300" aria-hidden="true"></i>
+                            <x-icon name="map-pin" class="mt-1 h-4 w-4 shrink-0 text-forest-300" />
                             <span>{{ config('services.contact.address') }}</span>
                         </li>
                     @endif
                     <li>
                         <a href="tel:+{{ preg_replace('/\D+/', '', config('services.contact.phone')) }}" class="flex items-start gap-3 py-1.5 text-cream-100 hover:text-white hover:underline hover:underline-offset-4">
-                            <i class="fas fa-phone-alt mt-1 w-4 text-forest-300" aria-hidden="true"></i>{{ config('services.contact.phone') }}
+                            <x-icon name="phone" class="mt-1 h-4 w-4 shrink-0 text-forest-300" />{{ config('services.contact.phone') }}
                         </a>
                     </li>
                     <li>
                         <a href="https://wa.me/{{ preg_replace('/\D+/', '', config('services.contact.whatsapp')) }}" target="_blank" rel="noopener noreferrer" class="flex items-start gap-3 py-1.5 text-cream-100 hover:text-white hover:underline hover:underline-offset-4">
-                            <i class="fab fa-whatsapp mt-1 w-4 text-forest-300" aria-hidden="true"></i>WhatsApp
+                            <x-icon name="whatsapp" class="mt-1 h-4 w-4 shrink-0 text-forest-300" />WhatsApp
                         </a>
                     </li>
                     @if(config('services.contact.email'))
                         <li>
                             <a href="mailto:{{ config('services.contact.email') }}" class="flex items-start gap-3 break-all py-1.5 text-cream-100 hover:text-white hover:underline hover:underline-offset-4">
-                                <i class="fas fa-envelope mt-1 w-4 text-forest-300" aria-hidden="true"></i>{{ config('services.contact.email') }}
+                                <x-icon name="mail" class="mt-1 h-4 w-4 shrink-0 text-forest-300" />{{ config('services.contact.email') }}
                             </a>
                         </li>
                     @endif

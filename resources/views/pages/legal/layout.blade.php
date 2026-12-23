@@ -1,5 +1,8 @@
 @extends('layouts.main')
 
+{{-- Drafts stay out of search results until the client approves the wording. --}}
+@section('robots', 'noindex, follow')
+
 @section('content')
 <section class="mx-auto max-w-3xl px-4 pb-section pt-10 sm:px-6 md:pt-14 lg:px-8">
     <div class="mb-8 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="note">

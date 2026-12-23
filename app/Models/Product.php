@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Models\Order;
 
@@ -14,8 +15,51 @@ class Product extends Model
 {
     use HasFactory;
 
+    protected static function booted(): void
+    {
+        static::saving(function (self $product) {
+            if (blank($product->slug)) {
+                $product->slug = self::uniqueSlug($product->name, $product->id);
+            }
+        });
+    }
+
+    public static function uniqueSlug(?string $name, ?int $ignoreId = null): string
+    {
+        $base = Str::slug((string) $name) ?: 'product';
+        if (ctype_digit($base)) {
+            $base = 'product-'.$base;
+        }
+
+        $slug = $base;
+        for ($i = 2; self::where('slug', $slug)->when($ignoreId, fn ($query) => $query->whereKeyNot($ignoreId))->exists(); $i++) {
+            $slug = $base.'-'.$i;
+        }
+
+        return $slug;
+    }
+
+    public function getRouteKey()
+    {
+        return $this->slug ?: $this->getKey();
+    }
+
+    /**
+     * Accepts the slug or, for old links, the numeric id.
+     */
+    public function resolveRouteBinding($value, $field = null)
+    {
+        if ($field) {
+            return parent::resolveRouteBinding($value, $field);
+        }
+
+        return self::where('slug', $value)->first()
+            ?? (ctype_digit((string) $value) ? self::find((int) $value) : null);
+    }
+
     protected $fillable = [
         'name',
+        'slug',
         'price',
         'tagline',
         'description',

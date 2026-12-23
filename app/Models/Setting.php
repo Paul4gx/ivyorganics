@@ -21,6 +21,8 @@ class Setting extends Model
         'delivery_estimate_ng',
         'delivery_estimate_intl',
         'brand_story',
+        'ga4_id',
+        'meta_pixel_id',
     ];
 
     public static function allValues(): array

@@ -88,6 +88,10 @@ class CatalogTest extends TestCase
         $product = Product::factory()->create(['name' => 'Carrot Extract Oil']);
 
         $this->get("/products/{$product->id}")
+            ->assertStatus(301)
+            ->assertRedirect('/products/carrot-extract-oil');
+
+        $this->get('/products/carrot-extract-oil')
             ->assertOk()
             ->assertSee('Carrot Extract Oil')
             ->assertDontSee('(24 reviews)');

@@ -13,7 +13,75 @@
     $course = $product->isCourse();
     $canBuy = $product->is_active && $product->quantity < 1;
     $reviewErrors = $errors->getBag('review');
+
+    $summary = trim((string) $product->tagline) ?: Str::limit(trim(preg_replace('/\s+/', ' ', (string) $product->description)), 155, '…');
+    $productUrl = route('products.show', $product);
+    $imageUrls = array_map(fn ($path) => asset('storage/'.$path), $images);
+    $crumbs = $course
+        ? [['Academy', route('academy')]]
+        : array_filter([['Shop', route('products.index')], $product->category_label ? [$product->category_label, route('products.index', ['category' => $product->category])] : null]);
+    $crumbs[] = [$product->name, $productUrl];
+
+    // Structured data from stored facts only: no stock level, and a rating only when approved reviews exist.
+    $schema = [
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            array_filter([
+                '@type' => 'Product',
+                'name' => $product->name,
+                'description' => $summary ?: null,
+                'image' => $imageUrls ?: null,
+                'url' => $productUrl,
+                'brand' => ['@type' => 'Brand', 'name' => 'Ivy Organics'],
+                'offers' => [
+                    '@type' => 'Offer',
+                    'url' => $productUrl,
+                    'price' => number_format((float) $product->price, 2, '.', ''),
+                    'priceCurrency' => 'NGN',
+                ],
+                'aggregateRating' => $averageRating !== null ? [
+                    '@type' => 'AggregateRating',
+                    'ratingValue' => $averageRating,
+                    'reviewCount' => $reviews->count(),
+                    'bestRating' => 5,
+                    'worstRating' => 1,
+                ] : null,
+            ]),
+            [
+                '@type' => 'BreadcrumbList',
+                'itemListElement' => collect(array_values($crumbs))->map(fn ($crumb, $i) => [
+                    '@type' => 'ListItem',
+                    'position' => $i + 1,
+                    'name' => $crumb[0],
+                    'item' => $crumb[1],
+                ])->all(),
+            ],
+        ],
+    ];
+
+    $viewItem = analytics_item($product);
 @endphp
+
+@if($summary)
+    @section('meta_description', $summary)
+@endif
+@section('canonical', $productUrl)
+@section('og_type', 'product')
+@if($imageUrls)
+    @section('og_image', $imageUrls[0])
+@endif
+
+@push('structured-data')
+    <script type="application/ld+json">{!! json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+@endpush
+
+@push('analytics')
+    <script type="application/json" data-analytics-event="view_item">{!! json_encode([
+        'currency' => $viewItem['currency'],
+        'value' => $viewItem['price'],
+        'items' => [array_filter(array_diff_key($viewItem, ['currency' => 1]), fn ($v) => $v !== null)],
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+@endpush
 
 @section('content')
 <div class="page-container pt-6">
@@ -39,7 +107,7 @@
     <div class="md:sticky md:top-36 md:self-start" x-data="{ active: 0 }">
         <div class="overflow-hidden rounded-card bg-white ring-1 ring-inset ring-cream-300">
             @forelse($images as $index => $path)
-                <img src="{{ asset('storage/'.$path) }}" alt="{{ $product->name }}{{ $index ? ' – photo '.($index + 1) : '' }}"
+                <img {{ product_image_attrs($path, '(min-width: 768px) 50vw, 100vw') }} alt="{{ $product->name }}{{ $index ? ' – photo '.($index + 1) : '' }}"
                      width="600" height="600" @if($index === 0) fetchpriority="high" @else loading="lazy" @endif
                      x-show="active === {{ $index }}" @if($index) x-cloak @endif
                      class="aspect-square w-full object-contain">
@@ -53,7 +121,7 @@
                     <li class="shrink-0">
                         <button type="button" x-on:click="active = {{ $index }}" x-bind:aria-pressed="(active === {{ $index }}).toString()"
                                 class="block h-16 w-16 overflow-hidden rounded-lg bg-white ring-1 ring-inset ring-cream-300 aria-pressed:ring-2 aria-pressed:ring-forest-700 sm:h-20 sm:w-20">
-                            <img src="{{ asset('storage/'.$path) }}" alt="" width="80" height="80" loading="lazy" class="h-full w-full object-contain">
+                            <img {{ product_image_attrs($path, '80px') }} alt="" width="80" height="80" loading="lazy" class="h-full w-full object-contain">
                             <span class="sr-only">Show photo {{ $index + 1 }}</span>
                         </button>
                     </li>
@@ -105,7 +173,7 @@
                 <ul class="mt-3 space-y-3">
                     @foreach($components as $inside)
                         <li class="flex items-center gap-3">
-                            <img src="{{ asset('storage/'.$inside->image) }}" alt="" width="48" height="48" loading="lazy" class="h-12 w-12 shrink-0 rounded-lg object-contain ring-1 ring-inset ring-cream-300">
+                            <img {{ product_image_attrs($inside->image, '48px') }} alt="" width="48" height="48" loading="lazy" class="h-12 w-12 shrink-0 rounded-lg object-contain ring-1 ring-inset ring-cream-300">
                             <a href="{{ route('products.show', $inside) }}" class="flex-1 text-sm font-medium text-ink hover:text-forest-800 hover:underline">
                                 @if($inside->bundle_quantity > 1){{ $inside->bundle_quantity }} × @endif{{ $inside->name }}
                             </a>
@@ -128,7 +196,7 @@
                     <x-ui.button :href="route('checkout')" data-fab-avoid>Go to checkout</x-ui.button>
                 </form>
             @else
-                <form action="{{ route('cart.add', $product->id) }}" method="POST" id="add-to-cart-form" data-quick-add data-sticky-buy-target class="flex flex-wrap items-center gap-3">
+                <form action="{{ route('cart.add', $product->id) }}" method="POST" id="add-to-cart-form" data-quick-add data-analytics-item="{{ json_encode(analytics_item($product)) }}" data-sticky-buy-target class="flex flex-wrap items-center gap-3">
                     @csrf
                     <x-ui.quantity id="quantity-input" />
                     <button type="submit" data-fab-avoid class="btn-primary btn-lg flex-1 sm:flex-none"><span data-label>Add to cart</span></button>
@@ -152,7 +220,7 @@
 
             <a href="https://wa.me/{{ $whatsapp }}?text={{ rawurlencode('Hello Ivy Organics, I would like to enquire about '.$product->name.'.') }}" target="_blank" rel="noopener noreferrer"
                class="mt-4 inline-flex min-h-tap items-center gap-2 text-sm font-medium text-forest-800 hover:underline hover:underline-offset-4">
-                <i class="fab fa-whatsapp text-lg" aria-hidden="true"></i> Questions? Ask us on WhatsApp
+                <x-icon name="whatsapp" class="h-5 w-5" /> Questions? Ask us on WhatsApp
             </a>
         </div>
 

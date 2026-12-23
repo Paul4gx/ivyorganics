@@ -11,7 +11,20 @@
     $chipOff = 'border-cream-300 bg-white text-ink hover:border-forest-600';
 @endphp
 
-@section('title', $category ? $categories[$category] : ($concern ? ($concerns[$concern] ?? 'Products') : 'Products'))
+@section('title', ($category ? $categories[$category] : ($concern ? ($concerns[$concern] ?? 'Products') : 'Shop all products')).($products->currentPage() > 1 ? ' – Page '.$products->currentPage() : ''))
+@section('meta_description', $category
+    ? 'Shop '.Str::lower($categories[$category]).' from Ivy Organics, handcrafted in small batches. Delivery across Nigeria and abroad with secure Paystack checkout.'
+    : ($concern
+        ? 'Ivy Organics products picked for '.Str::lower($concerns[$concern] ?? 'your routine').'. Handcrafted in small batches, with delivery across Nigeria and abroad.'
+        : 'Shop handcrafted skin, hair and wellness products from Ivy Organics. Delivery across Nigeria and abroad with secure Paystack checkout.'))
+@section('canonical', route('products.index', array_filter([
+    'category' => $category,
+    'concern' => $concern,
+    'page' => $products->currentPage() > 1 ? $products->currentPage() : null,
+])))
+@if($search !== '')
+    @section('robots', 'noindex, follow')
+@endif
 
 @section('content')
     <section class="border-b hairline">

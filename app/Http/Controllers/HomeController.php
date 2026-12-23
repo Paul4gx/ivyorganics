@@ -48,7 +48,7 @@ class HomeController extends Controller
 
         $reviews = Review::approved()
             ->whereHas('product', fn ($query) => $query->active())
-            ->with('product:id,name')
+            ->with('product:id,name,slug')
             ->latest('approved_at')
             ->take(3)
             ->get();

@@ -1,6 +1,7 @@
 @extends('layouts.main')
 
 @section('title', 'Checkout')
+@section('robots', 'noindex, follow')
 
 @php
     $countryData = $countries->mapWithKeys(fn ($country) => [
@@ -9,6 +10,19 @@
     $selectedStates = $countryData[$selectedCountry]['states'] ?? collect();
     $inputClass = 'field-input';
 @endphp
+
+@push('analytics')
+    <script type="application/json" data-analytics-event="begin_checkout">{!! json_encode([
+        'currency' => $quote['currency'],
+        'value' => $quote['subtotal'],
+        'items' => collect($quote['items'])->map(fn ($item) => [
+            'item_id' => (string) $item['id'],
+            'item_name' => $item['name'],
+            'price' => $item['unit_price'],
+            'quantity' => $item['quantity'],
+        ])->values()->all(),
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+@endpush
 
 @section('content')
 <section class="page-container pb-section pt-10 md:pt-14">
@@ -127,7 +141,7 @@
                     </p>
                 </div>
                 <button type="submit" id="checkout-submit" data-fab-avoid class="btn-primary btn-lg w-full">Pay securely with Paystack</button>
-                <p class="mt-3 flex items-center justify-center gap-2 text-center text-sm text-ink-muted"><i class="fas fa-lock text-xs" aria-hidden="true"></i> You'll be redirected to Paystack to complete payment.</p>
+                <p class="mt-3 flex items-center justify-center gap-2 text-center text-sm text-ink-muted"><x-icon name="lock" class="h-3 w-3" /> You'll be redirected to Paystack to complete payment.</p>
             </form>
         </div>
 
@@ -140,7 +154,7 @@
                         <div class="flex justify-between items-center mb-4">
                             <div class="flex items-center">
                                 <div class="w-16 h-16 rounded-lg overflow-hidden mr-4 shrink-0 bg-white ring-1 ring-inset ring-cream-300">
-                                    <img src="{{ asset('storage/'.$item['image']) }}" alt="" class="w-full h-full object-contain">
+                                    <img {{ product_image_attrs($item['image'], '64px') }} alt="" width="64" height="64" class="w-full h-full object-contain">
                                 </div>
                                 <div>
                                     <h3 class="font-poppins font-medium text-ink">{{ $item['name'] }}</h3>
@@ -171,7 +185,7 @@
                     <p class="text-sm text-ink-muted" id="summary-currency">Charged in {{ $quote['currency'] === 'NGN' ? 'Nigerian naira (NGN)' : 'US dollars (USD)' }}.</p>
                 </div>
                 <div class="mt-6 border-t hairline pt-5">
-                    <img src="{{ asset('images/paystack-ii.webp') }}" alt="Secured by Paystack. Mastercard, Visa and Verve accepted." class="mx-auto max-h-16 w-auto" loading="lazy">
+                    <img src="{{ asset('images/paystack-ii.webp') }}" alt="Secured by Paystack. Mastercard, Visa and Verve accepted." width="1194" height="348" class="mx-auto max-h-16 w-auto" loading="lazy">
                 </div>
             </div>
         </aside>

@@ -6,12 +6,15 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CurrencyController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\SeoController;
 use App\Models\Product;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
 
 
 Route::get('/', HomeController::class)->name('home');
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
 
 Route::get('/products', [ProductController::class, 'index'])->name('products.index');
 Route::get('/products/{product}', [ProductController::class, 'show'])->name('products.show');
@@ -112,8 +115,23 @@ Route::get('/checkout/success', function () {
         return redirect()->route('home');
     }
     
+    // order_id is flashed once by the verify step, so the purchase event can't repeat on refresh.
+    $order = \App\Models\Order::where('order_number', session('order_id'))->where('payment_status', 'paid')->first();
+
     return view('pages.checkout-success', [
-        'orderId' => session('order_id')
+        'orderId' => session('order_id'),
+        'purchase' => $order ? [
+            'transaction_id' => $order->order_number,
+            'currency' => $order->currency ?: 'NGN',
+            'value' => (float) $order->total,
+            'shipping' => (float) $order->shipping_fee,
+            'items' => collect($order->order_items)->map(fn ($item) => [
+                'item_id' => (string) ($item['id'] ?? $item['product_id'] ?? ''),
+                'item_name' => $item['name'] ?? '',
+                'price' => (float) ($item['charged_price'] ?? $item['price'] ?? 0),
+                'quantity' => (int) ($item['quantity'] ?? 1),
+            ])->values()->all(),
+        ] : null,
     ]);
 })->name('checkout.success');
 Route::get('/dashboard', function () {

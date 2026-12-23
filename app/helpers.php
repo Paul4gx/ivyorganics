@@ -58,3 +58,38 @@ if (!function_exists('bundle_savings_formatted')) {
         return $savings > 0 ? $currencyService->formatAmount($savings, $currency) : null;
     }
 }
+
+if (!function_exists('product_image_attrs')) {
+    /** src (plus srcset/sizes when a small copy exists) for a stored product photo. */
+    function product_image_attrs(?string $path, string $sizes): \Illuminate\Support\HtmlString
+    {
+        $attributes = \App\Services\ProductImages::attributes($path, $sizes);
+
+        return new \Illuminate\Support\HtmlString(collect($attributes)
+            ->map(fn ($value, $name) => $name.'="'.e($value).'"')
+            ->implode(' '));
+    }
+}
+
+if (!function_exists('analytics_item')) {
+    /**
+     * GA4-style item for tracking events, priced like CheckoutPricing
+     * (rounded unit price in the shopper's currency). Includes 'currency'.
+     */
+    function analytics_item(\App\Models\Product $product): array
+    {
+        $currencyService = app(CurrencyService::class);
+        $currency = $currencyService->getCurrentCurrency(request());
+        $price = $currency === 'NGN'
+            ? round((float) $product->price, 2)
+            : round((float) $currencyService->convertPrice((float) $product->price, 'NGN', $currency), 2);
+
+        return [
+            'item_id' => (string) $product->id,
+            'item_name' => $product->name,
+            'item_category' => $product->isCourse() ? 'Academy' : ($product->category_label ?: null),
+            'price' => $price,
+            'currency' => $currency,
+        ];
+    }
+}

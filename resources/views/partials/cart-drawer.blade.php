@@ -22,7 +22,7 @@
             @php $price = $prices[$product->id] ?? null; @endphp
             <li class="flex gap-4 py-4">
                 <a href="{{ route('products.show', $product) }}" class="block h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-white ring-1 ring-inset ring-cream-300">
-                    <img src="{{ asset('storage/'.$product->image) }}" alt="" width="80" height="80" loading="lazy" class="h-full w-full object-contain">
+                    <img {{ product_image_attrs($product->image, '80px') }} alt="" width="80" height="80" loading="lazy" class="h-full w-full object-contain">
                 </a>
                 <div class="min-w-0 flex-1">
                     <div class="flex items-start justify-between gap-3">
@@ -71,13 +71,13 @@
                 @foreach($suggestions as $suggestion)
                     <li class="flex items-center gap-3">
                         <a href="{{ route('products.show', $suggestion) }}" class="block h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-white ring-1 ring-inset ring-cream-300">
-                            <img src="{{ asset('storage/'.$suggestion->image) }}" alt="" width="56" height="56" loading="lazy" class="h-full w-full object-contain">
+                            <img {{ product_image_attrs($suggestion->image, '56px') }} alt="" width="56" height="56" loading="lazy" class="h-full w-full object-contain">
                         </a>
                         <div class="min-w-0 flex-1">
                             <a href="{{ route('products.show', $suggestion) }}" class="line-clamp-1 text-sm font-medium text-ink hover:text-forest-800">{{ $suggestion->name }}</a>
                             <x-ui.price :amount="$suggestion->price" class="text-sm" />
                         </div>
-                        <form method="POST" action="{{ route('cart.add', $suggestion->id) }}" data-quick-add>
+                        <form method="POST" action="{{ route('cart.add', $suggestion->id) }}" data-quick-add data-analytics-item="{{ json_encode(analytics_item($suggestion)) }}">
                             @csrf
                             <button type="submit" class="btn-secondary px-4"><span data-label>Add</span><span class="sr-only"> {{ $suggestion->name }}</span></button>
                         </form>

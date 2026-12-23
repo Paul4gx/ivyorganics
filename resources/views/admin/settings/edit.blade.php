@@ -59,6 +59,21 @@
             <p class="{{ $help }}">A few short paragraphs about who you are and why you started. Leave empty to hide the section.</p>
         </fieldset>
 
+        <fieldset class="space-y-5">
+            <legend class="text-base font-semibold text-gray-900">Tracking</legend>
+            <p class="text-sm text-gray-600">Leave empty to load no tracking scripts. Once set, product views, add to cart, checkout starts and purchases are reported.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                    <label for="ga4_id" class="block text-sm font-medium text-gray-700">Google Analytics 4 measurement ID</label>
+                    <input type="text" name="ga4_id" id="ga4_id" maxlength="25" placeholder="G-XXXXXXXXXX" value="{{ old('ga4_id', $settings['ga4_id']) }}" class="{{ $input }}">
+                </div>
+                <div>
+                    <label for="meta_pixel_id" class="block text-sm font-medium text-gray-700">Meta (Facebook) Pixel ID</label>
+                    <input type="text" name="meta_pixel_id" id="meta_pixel_id" maxlength="20" inputmode="numeric" value="{{ old('meta_pixel_id', $settings['meta_pixel_id']) }}" class="{{ $input }}">
+                </div>
+            </div>
+        </fieldset>
+
         <div class="flex justify-end">
             <button type="submit" class="bg-indigo-600 py-2 px-4 rounded-md text-sm font-medium text-white hover:bg-indigo-700">Save settings</button>
         </div>
