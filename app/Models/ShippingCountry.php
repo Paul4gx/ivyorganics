@@ -47,7 +47,7 @@ class ShippingCountry extends Model
     {
         if ($stateId) {
             $state = $this->states()->find($stateId);
-            if ($state && $state->is_active) {
+            if ($state && $state->is_active && $state->shipping_fee !== null) {
                 return $state->shipping_fee;
             }
         }

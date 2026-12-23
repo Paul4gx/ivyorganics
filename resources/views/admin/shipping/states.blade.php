@@ -61,14 +61,20 @@
                         <tr>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $state->name }}</td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $state->code ?? '-' }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{$country->code == 'NG'? '₦':'$';}}{{ number_format($state->shipping_fee, 2) }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                @if($state->shipping_fee === null)
+                                    <span class="text-gray-500">Country default ({{$country->code == 'NG'? '₦':'$';}}{{ number_format($country->default_shipping_fee, 2) }})</span>
+                                @else
+                                    {{$country->code == 'NG'? '₦':'$';}}{{ number_format($state->shipping_fee, 2) }}
+                                @endif
+                            </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                                 <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ $state->is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
                                     {{ $state->is_active ? 'Active' : 'Inactive' }}
                                 </span>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                <button onclick="editState({{ $state->id }}, '{{ $state->name }}', '{{ $state->code }}', {{ $state->shipping_fee }})"
+                                <button onclick="editState({{ $state->id }}, {{ \Illuminate\Support\Js::from($state->name) }}, {{ \Illuminate\Support\Js::from($state->code) }}, {{ \Illuminate\Support\Js::from($state->shipping_fee) }})"
                                     class="text-indigo-600 hover:text-indigo-900 mr-3">Edit</button>
                                 <form action="{{ route('admin.shipping.states.toggle', $state) }}" method="POST" class="inline">
                                     @csrf
@@ -120,8 +126,9 @@
                         </div>
                         <div>
                             <label for="state_shipping_fee" class="block text-sm font-medium text-gray-700">Shipping Fee ({{$country->code == 'NG'? '₦':'$';}})</label>
-                            <input type="number" name="shipping_fee" id="state_shipping_fee" step="0.01" required
+                            <input type="number" name="shipping_fee" id="state_shipping_fee" step="0.01" min="0"
                                 class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                            <p class="mt-1 text-xs text-gray-500">Leave empty to use the country default.</p>
                         </div>
                     </div>
                     <div class="mt-6 flex justify-end space-x-3">
@@ -160,8 +167,9 @@
                         </div>
                         <div>
                             <label for="edit_state_shipping_fee" class="block text-sm font-medium text-gray-700">Shipping Fee ({{$country->code == 'NG'? '₦':'$';}})</label>
-                            <input type="number" name="shipping_fee" id="edit_state_shipping_fee" step="0.01" required
+                            <input type="number" name="shipping_fee" id="edit_state_shipping_fee" step="0.01" min="0"
                                 class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                            <p class="mt-1 text-xs text-gray-500">Leave empty to use the country default.</p>
                         </div>
                         <input type="hidden" name="shipping_country_id" value="{{ $country->id }}">
                     </div>
@@ -186,7 +194,7 @@
             form.action = `/admin/shipping/states/${id}`;
             document.getElementById('edit_state_name').value = name;
             document.getElementById('edit_state_code').value = code || '';
-            document.getElementById('edit_state_shipping_fee').value = shippingFee;
+            document.getElementById('edit_state_shipping_fee').value = shippingFee ?? '';
             document.getElementById('editStateModal').classList.remove('hidden');
         }
     </script>

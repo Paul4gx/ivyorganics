@@ -77,7 +77,7 @@ class ShippingController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'code' => 'nullable|string|max:10',
-            'shipping_fee' => 'required|numeric|min:0',
+            'shipping_fee' => 'nullable|numeric|min:0',
             'shipping_country_id' => 'required|exists:shipping_countries,id'
         ]);
 
@@ -92,7 +92,7 @@ class ShippingController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'code' => 'nullable|string|max:10',
-            'shipping_fee' => 'required|numeric|min:0',
+            'shipping_fee' => 'nullable|numeric|min:0',
             'shipping_country_id' => 'required|exists:shipping_countries,id'
         ]);
 
@@ -136,7 +136,7 @@ class ShippingController extends Controller
 
         return response()->json([
             'fee' => $fee,
-            'currency' => get_currency_symbol()
+            'currency' => $country->code === 'NG' ? '₦' : '$'
         ]);
     }
 } 

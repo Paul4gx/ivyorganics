@@ -1,130 +1,60 @@
 <?php
 
+use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CurrencyController;
 use App\Models\Product;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Str;
 use App\Http\Controllers\ProfileController;
 
 
 Route::get('/', function () {
-    $featuredProducts = Product::active()->latest()->take(3)->get();
-    // dd($featuredProducts);
+    $featuredProducts = Product::active()->featured()->latest()->take(3)->get();
+
+    if ($featuredProducts->isEmpty()) {
+        $featuredProducts = Product::active()->latest()->take(3)->get();
+    }
+
     return view('pages.home', compact('featuredProducts'));
 })->name('home');
 
 Route::get('/products', [ProductController::class, 'index'])->name('products.index');
 Route::get('/products/{product}', [ProductController::class, 'show'])->name('products.show');
 
+// Policy pages (draft text awaiting client approval)
+Route::view('/terms', 'pages.legal.terms')->name('legal.terms');
+Route::view('/privacy', 'pages.legal.privacy')->name('legal.privacy');
+Route::view('/shipping-policy', 'pages.legal.shipping')->name('legal.shipping');
+Route::view('/returns', 'pages.legal.returns')->name('legal.returns');
+
 // Currency routes
 Route::post('/currency/switch', [CurrencyController::class, 'switch'])->name('currency.switch');
 Route::post('/currency/switch-ajax', [CurrencyController::class, 'switchAjax'])->name('currency.switch.ajax');
 Route::get('/currency/current', [CurrencyController::class, 'getCurrentCurrency'])->name('currency.current');
-Route::get('/currency/debug', function () {
-    $currencyService = app(\App\Services\CurrencyService::class);
-    $request = request();
-    
-    return response()->json([
-        'ip' => $request->ip(),
-        'detected_currency' => $currencyService->detectCurrencyFromIP($request),
-        'current_currency' => $currencyService->getCurrentCurrency($request),
-        'cookie_currency' => $request->cookie('selected_currency'),
-        'exchange_rate' => $currencyService->getRealTimeExchangeRate('NGN', 'USD'),
-        'sample_price_ngn' => $currencyService->formatPrice(1000, 'NGN'),
-        'sample_price_usd' => $currencyService->formatPrice(1000, 'USD'),
-    ]);
-})->name('currency.debug');
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::get('/currency/debug', function () {
+        $currencyService = app(\App\Services\CurrencyService::class);
+        $request = request();
 
-Route::get('/currency/clear-cache', [CurrencyController::class, 'clearCache'])->name('currency.clear-cache');
+        return response()->json([
+            'ip' => $request->ip(),
+            'detected_currency' => $currencyService->detectCurrencyFromIP($request),
+            'current_currency' => $currencyService->getCurrentCurrency($request),
+            'cookie_currency' => $request->cookie('selected_currency'),
+            'exchange_rate' => $currencyService->getRealTimeExchangeRate('NGN', 'USD'),
+            'sample_price_ngn' => $currencyService->formatPrice(1000, 'NGN'),
+            'sample_price_usd' => $currencyService->formatPrice(1000, 'USD'),
+        ]);
+    })->name('currency.debug');
 
-Route::get('/cart', function () {
-    // Get the cart from cookie
-    $cart = json_decode(request()->cookie('cart', '[]'), true);
+    Route::get('/currency/clear-cache', [CurrencyController::class, 'clearCache'])->name('currency.clear-cache');
+});
 
-    // Extract product IDs
-    $productIds = array_column($cart, 'id');
-
-    // Fetch real products from the DB
-    $products = Product::whereIn('id', $productIds)->get()->map(function ($product) use ($cart) {
-        // Get quantity from cart by matching ID
-        $cartItem = collect($cart)->firstWhere('id', $product->id);
-        $product->quantity = $cartItem['quantity'] ?? 1;
-        return $product;
-    });
-
-    return view('pages.cart', compact('products'));
-})->name('cart');
-
-Route::post('/cart/add/{id}', function ($id) {
-    $cart = json_decode(request()->cookie('cart', '[]'), true);
-    $quantity = request('quantity', 1);
-    
-    // Find if product already exists in cart
-    $found = false;
-    foreach ($cart as &$item) {
-        if ($item['id'] == $id) {
-            $item['quantity'] += $quantity;
-            $found = true;
-            break;
-        }
-    }
-    
-    // If not found, add new item
-    if (!$found) {
-        $cart[] = [
-            'id' => $id,
-            'quantity' => $quantity
-        ];
-    }
-    
-return response()->json([
-        'success' => true,
-        'message' => 'Product added to cart!',
-        'cart' => $cart,
-    ])->cookie('cart', json_encode($cart), 60 * 24 * 30);
-})->name('cart.add');
-
-Route::delete('/cart/remove/{id}', function ($id) {
-    $cart = json_decode(request()->cookie('cart', '[]'), true);
-    
-    // Filter out the item to remove
-    $cart = array_filter($cart, function ($item) use ($id) {
-        return $item['id'] != $id;
-    });
-    
-    // Reset array keys
-    $cart = array_values($cart);
-    
-    return back()
-        ->with('success', 'Product removed from cart!')
-        ->cookie('cart', json_encode($cart), 60*24*30);
-})->name('cart.remove');
-
-Route::post('/cart/update/{id}', function ($id) {
-    $cart = json_decode(request()->cookie('cart', '[]'), true);
-    $quantity = (int)request('quantity', 1);
-    
-    // If quantity is 0 or less, remove the item
-    if ($quantity <= 0) {
-        $cart = array_values(array_filter($cart, function ($item) use ($id) {
-            return $item['id'] != $id;
-        }));
-    } else {
-        // Update quantity for the item
-        foreach ($cart as &$item) {
-            if ($item['id'] == $id) {
-                $item['quantity'] = $quantity;
-                break;
-            }
-        }
-    }
-    
-    return back()
-        ->with('success', 'Cart updated')
-        ->cookie('cart', json_encode($cart), 60*24*30);
-})->name('cart.update');
+Route::get('/cart', [CartController::class, 'index'])->name('cart');
+Route::post('/cart/add/{id}', [CartController::class, 'add'])->whereNumber('id')->name('cart.add');
+Route::delete('/cart/remove/{id}', [CartController::class, 'remove'])->whereNumber('id')->name('cart.remove');
+Route::post('/cart/update/{id}', [CartController::class, 'update'])->whereNumber('id')->name('cart.update');
 // Route::get('/checkout', function () {
 //     $cart = json_decode(request()->cookie('cart', '[]'), true);
 //     $products = Product::allFromJson()
@@ -178,6 +108,7 @@ Route::post('/cart/update/{id}', function ($id) {
     
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
 Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.submit');
+Route::post('/checkout/quote', [CheckoutController::class, 'quote'])->name('checkout.quote');
 Route::get('/checkout/verify', [CheckoutController::class, 'verify'])->name('checkout.verify');
 Route::get('/checkout/success', function () {
     if (!session()->has('order_id')) {

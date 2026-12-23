@@ -15,10 +15,9 @@
                 <h4 class="font-semibold text-lg mb-4">Shop</h4>
                 <ul class="space-y-2">
                     <li><a href="{{ route('products.index') }}" class="text-green-100 hover:text-white">All Products</a></li>
-                    <li><a href="{{ route('products.index') }}?category=body-care" class="text-green-100 hover:text-white">Body Care</a></li>
-                    <li><a href="{{ route('products.index') }}?category=hair-care" class="text-green-100 hover:text-white">Hair Care</a></li>
-                    <li><a href="{{ route('products.index') }}?category=face-care" class="text-green-100 hover:text-white">Face Care</a></li>
-                    <li><a href="{{ route('products.index') }}?category=wellness" class="text-green-100 hover:text-white">Wellness</a></li>
+                    @foreach(\App\Models\Product::categories() as $key => $label)
+                        <li><a href="{{ route('products.index', ['category' => $key]) }}" class="text-green-100 hover:text-white">{{ $label }}</a></li>
+                    @endforeach
                 </ul>
             </div>
 
@@ -49,8 +48,14 @@
             </div>
         </div>
 
-        <div class="border-t border-green-800 mt-12 pt-8">
+        <div class="border-t border-green-800 mt-12 pt-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <p class="text-green-100/80 text-sm">© {{ date('Y') }} Ivy Organics. All rights reserved.</p>
+            <nav aria-label="Policies" class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+                <a href="{{ route('legal.terms') }}" class="text-green-100 hover:text-white">Terms</a>
+                <a href="{{ route('legal.privacy') }}" class="text-green-100 hover:text-white">Privacy</a>
+                <a href="{{ route('legal.shipping') }}" class="text-green-100 hover:text-white">Shipping</a>
+                <a href="{{ route('legal.returns') }}" class="text-green-100 hover:text-white">Returns</a>
+            </nav>
         </div>
     </div>
 </footer>

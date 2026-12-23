@@ -52,11 +52,9 @@
                             <select name="category" id="category" required
                                 class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
                                 <option value="">Select a category</option>
-                                <option value="face" {{ old('category') == 'face' ? 'selected' : '' }}>Face</option>
-                                <option value="body" {{ old('category') == 'body' ? 'selected' : '' }}>Body</option>
-                                <option value="hair" {{ old('category') == 'hair' ? 'selected' : '' }}>Hair</option>
-                                <option value="wellness" {{ old('category') == 'wellness' ? 'selected' : '' }}>Wellness</option>
-                                <option value="package" {{ old('category') == 'package' ? 'selected' : '' }}>Package</option>
+                                @foreach(\App\Models\Product::categories() as $key => $label)
+                                    <option value="{{ $key }}" {{ old('category') == $key ? 'selected' : '' }}>{{ $label }}</option>
+                                @endforeach
                             </select>
                             @error('category')
                                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>

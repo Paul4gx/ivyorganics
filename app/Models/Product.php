@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\File;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -36,6 +37,11 @@ class Product extends Model
         'is_active' => 'boolean'
     ];
 
+    public static function categories(): array
+    {
+        return config('catalog.categories', []);
+    }
+
     public static function allFromJson()
     {
         $json = File::get(public_path('products.json'));
@@ -52,6 +58,11 @@ class Product extends Model
         return asset('storage/' . $this->image);
     }
 
+    public function getCategoryLabelAttribute(): ?string
+    {
+        return self::categories()[$this->category] ?? null;
+    }
+
     public function scopeActive($query)
     {
         return $query->where('is_active', true);
@@ -62,6 +73,41 @@ class Product extends Model
         return $query->where('is_featured', true);
     }
 
+    public function scopeInCategory(Builder $query, ?string $category): Builder
+    {
+        return $category ? $query->where('category', $category) : $query;
+    }
+
+    /**
+     * Every word must appear in the name, tagline or description.
+     */
+    public function scopeSearch(Builder $query, ?string $term): Builder
+    {
+        $words = preg_split('/\s+/', trim((string) $term), -1, PREG_SPLIT_NO_EMPTY);
+
+        foreach ($words as $word) {
+            $like = '%'.addcslashes($word, '\\%_').'%';
+
+            $query->where(function (Builder $inner) use ($like) {
+                $inner->where('name', 'like', $like)
+                    ->orWhere('tagline', 'like', $like)
+                    ->orWhere('description', 'like', $like);
+            });
+        }
+
+        return $query;
+    }
+
+    public function scopeSorted(Builder $query, string $sort): Builder
+    {
+        return match ($sort) {
+            'price_asc' => $query->orderBy('price')->orderBy('id'),
+            'price_desc' => $query->orderByDesc('price')->orderByDesc('id'),
+            'name' => $query->orderBy('name')->orderBy('id'),
+            default => $query->orderByDesc('created_at')->orderByDesc('id'),
+        };
+    }
+
     /**
      * Get the count of times this product appears in order items
      */
@@ -69,17 +115,18 @@ class Product extends Model
     {
         $count = 0;
         $orders = Order::whereNotNull('order_items')->get();
-        
+
         foreach ($orders as $order) {
             if ($order->order_items) {
                 foreach ($order->order_items as $item) {
-                    if (isset($item['product_id']) && $item['product_id'] == $this->id) {
+                    $productId = $item['product_id'] ?? $item['id'] ?? null;
+                    if ($productId == $this->id) {
                         $count += $item['quantity'] ?? 1;
                     }
                 }
             }
         }
-        
+
         return $count;
     }
 }

@@ -16,15 +16,6 @@
                 </div>
                 @endif
             </div>
-            @if(!empty($product['image']))
-            <div class="grid grid-cols-4 gap-2">
-                @for($i = 1; $i <= 4; $i++)
-                    <div class="cursor-pointer border-2 border-transparent hover:border-green-700 rounded">
-                        <img src="{{ asset('storage/'.$product['image']) }}" alt="Thumbnail" class="w-full h-20 object-cover">
-                    </div>
-                @endfor
-            </div>
-            @endif
         </div>
         
         <!-- Product Info -->
@@ -33,19 +24,6 @@
             @if(!empty($product['tagline']))
             <p class="text-gray-600 mb-6">{{ $product['tagline'] }}</p>
             @endif
-            <div class="flex items-center mb-4">
-                <div class="flex text-yellow-400 mr-2">
-                    @for($i = 1; $i <= 5; $i++)
-                        @if($i <= 4 || ($i == 5 && $product['id'] % 2 == 0))
-                            <i class="fas fa-star"></i>
-                        @else
-                            <i class="fas fa-star-half-alt"></i>
-                        @endif
-                    @endfor
-                </div>
-                <span class="text-gray-600">(24 reviews)</span>
-            </div>
-            
             <p class="text-2xl font-semibold text-green-800 mb-4">{{ format_currency($product['price']) }}</p>
             <a href="https://wa.me/{{ preg_replace('/\D+/', '', config('services.contact.whatsapp')) }}?text={{ rawurlencode('Hello Ivy Organics, I would like to enquire about '.($product['name'] ?? 'a product').'.') }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center text-green-700 hover:text-green-900 font-medium mb-6">
                 <i class="fab fa-whatsapp mr-2 text-lg"></i> Enquire on WhatsApp
@@ -53,10 +31,10 @@
             
             <p class="text-gray-600 mb-6">{{ $product['description'] ?? 'No description available.' }}</p>
             
-            @if(!empty($product['Perfect_for']))
+            @if(!empty($product->perfect_for))
             <div class="mb-6">
                 <h3 class="font-semibold text-sm">Perfect For:</h3>
-                <p class="text-gray-600">{{ $product['Perfect_for'] }}</p>
+                <p class="text-gray-600">{{ $product->perfect_for }}</p>
             </div>
             @endif
             
@@ -66,22 +44,24 @@
                 <p class="text-gray-600">{{ $product['size'] }}</p>
             </div>
             @endif
-          @if($product->quantity > 0)  
-          <form action="{{ route('cart.update', $product['id']) }}" method="POST" class="flex items-center mb-8" id="update-cart-form">
+          @if(! $product->is_active)
+<p class="mb-8 rounded-lg bg-gray-100 px-4 py-3 text-gray-700">This product is currently unavailable.</p>
+          @elseif($product->quantity > 0)
+          <form action="{{ route('cart.update', $product['id']) }}" method="POST" class="flex flex-wrap items-center gap-3 mb-8" id="update-cart-form">
     @csrf
-    <div class="flex items-center border border-gray-300 rounded mr-4">
-        <button type="button" class="px-3 py-1 text-gray-600 hover:bg-gray-100" id="decrement-qty">-</button>
+    <div class="flex items-center border border-gray-300 rounded">
+        <button type="button" class="px-3 py-1 text-gray-600 hover:bg-gray-100" id="decrement-qty" aria-label="Decrease quantity">-</button>
         <span class="px-3 py-1 border-x border-gray-300" id="product-qty">{{$product->quantity}}</span>
-        <button type="button" class="px-3 py-1 text-gray-600 hover:bg-gray-100" id="increment-qty">+</button>
+        <button type="button" class="px-3 py-1 text-gray-600 hover:bg-gray-100" id="increment-qty" aria-label="Increase quantity">+</button>
     </div>
-    <input type="hidden" name="quantity" id="quantity-input" value="1">
+    <input type="hidden" name="quantity" id="quantity-input" value="{{ $product->quantity }}">
     <button type="submit" class="border border-green-700 hover:bg-green-50 text-green-800 font-medium py-2 px-8 rounded-full transition duration-300">
         Update Cart
     </button>
-        <a href="#" class="ml-4 bg-green-700 hover:bg-green-800 text-white font-medium py-2 px-8 rounded-full transition duration-300">
+        <a href="{{ route('checkout') }}" class="bg-green-700 hover:bg-green-800 text-white font-medium py-2 px-8 rounded-full transition duration-300">
         Proceed to Checkout
         </a>
-</form>    
+</form>
 
 @else
 <form action="{{ route('cart.add', $product['id']) }}" method="POST" class="flex items-center mb-8" id="add-to-cart-form">
@@ -149,7 +129,9 @@
                         <span class="text-gray-500">No image</span>
                     </div>
                     @endif
-                    <div class="absolute top-2 right-2 bg-green-700 text-white text-xs font-semibold px-2 py-1 rounded-full">Organic</div>
+                    @if($related->category_label)
+                    <div class="absolute top-2 right-2 bg-white/90 text-green-800 text-xs font-semibold px-2 py-1 rounded-full">{{ $related->category_label }}</div>
+                    @endif
                 </div>
                 <div class="p-4">
                     <h3 class="font-semibold text-lg mb-1 font-playfair">

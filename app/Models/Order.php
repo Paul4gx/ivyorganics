@@ -24,6 +24,7 @@ class Order extends Model
         'subtotal',
         'shipping_fee',
         'total',
+        'currency',
         'payment_method',
         'payment_status',
         'order_status',
@@ -72,14 +73,14 @@ class Order extends Model
             // Create a simple object that mimics a relationship
             return (object) [
                 'product' => (object) [
-                    'id' => $item['product_id'] ?? null,
+                    'id' => $item['product_id'] ?? $item['id'] ?? null,
                     'name' => $item['name'] ?? '',
                     'price' => $item['price'] ?? 0,
                     'image' => $item['image'] ?? null,
                 ],
                 'quantity' => $item['quantity'] ?? 0,
                 'price' => $item['price'] ?? 0,
-                'subtotal' => $item['subtotal'] ?? 0,
+                'subtotal' => $item['subtotal'] ?? $item['total'] ?? 0,
             ];
         });
     }

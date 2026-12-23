@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 class CurrencyService
@@ -20,8 +21,8 @@ class CurrencyService
             'name' => 'US Dollar',
             'symbol' => '$',
             'code' => 'USD',
-            'exchange_rate' => 0.00083, // 1 NGN = 0.00083 USD (approximately 1200 NGN = 1 USD)
-            'countries' => ['US', 'CA', 'GB', 'AU', 'EU'] // Add more countries as needed
+            'exchange_rate' => 0.00083, // Fallback only: 1 NGN ≈ 0.00083 USD
+            'countries' => ['US', 'CA', 'GB', 'AU', 'EU']
         ]
     ];
 
@@ -35,136 +36,101 @@ class CurrencyService
         return $this->currencies[$code] ?? null;
     }
 
-        public function detectCurrencyFromIP(Request $request)
+    /**
+     * Orders to Nigeria are charged in naira; everywhere else in dollars.
+     */
+    public function currencyForCountry(?string $countryCode): string
     {
-        $ip = $request->ip();
-        Log::info("Detecting currency for IP: {$ip}");
-        
-        // Cache the result for 24 hours to avoid repeated API calls
-        return Cache::remember("currency_ip_{$ip}", 60 * 24, function () use ($ip) {
-            try {
-                // Try multiple IP geolocation services for better reliability
-                $services = [
-                    "http://ip-api.com/json/{$ip}",
-                    "https://ipapi.co/{$ip}/json/",
-                    "https://api.ipgeolocation.io/ipgeo?apiKey=free&ip={$ip}"
-                ];
-                
-                foreach ($services as $service) {
-                    try {
-                        $context = stream_context_create([
-                            'http' => [
-                                'timeout' => 5,
-                                'user_agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-                            ]
-                        ]);
-                        
-                        $response = file_get_contents($service, false, $context);
-                        $data = json_decode($response, true);
-                        
-                        Log::info("API Response from {$service}: " . json_encode($data));
-                        
-                        if ($data) {
-                            $countryCode = null;
-                            
-                            // Different APIs return country code in different fields
-                            if (isset($data['countryCode'])) {
-                                $countryCode = $data['countryCode'];
-                            } elseif (isset($data['country_code'])) {
-                                $countryCode = $data['country_code'];
-                            } elseif (isset($data['country_code2'])) {
-                                $countryCode = $data['country_code2'];
-                            }
-                            
-                            if ($countryCode) {
-                                Log::info("IP {$ip} detected as country: {$countryCode}");
-                                
-                                // Check if it's Nigeria
-                                if ($countryCode === 'NG') {
-                                    return 'NGN';
-                                }
-                                
-                                // For all other countries, default to USD
-                                return 'USD';
-                            } else {
-                                Log::warning("No country code found in API response from {$service}");
-                            }
-                        } else {
-                            Log::warning("Invalid or empty response from {$service}");
-                        }
-                    } catch (\Exception $e) {
-                        Log::warning("Failed to detect currency from service {$service}: " . $e->getMessage());
-                        continue;
+        return strtoupper((string) $countryCode) === 'NG' ? 'NGN' : 'USD';
+    }
+
+    public function detectCurrencyFromIP(Request $request)
+    {
+        $ip = (string) $request->ip();
+
+        if (! filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+            return 'NGN';
+        }
+
+        return Cache::remember("currency_ip_{$ip}", now()->addDay(), function () use ($ip) {
+            $services = [
+                "http://ip-api.com/json/{$ip}?fields=countryCode" => 'countryCode',
+                "https://ipapi.co/{$ip}/json/" => 'country_code',
+            ];
+
+            foreach ($services as $url => $field) {
+                try {
+                    $countryCode = Http::timeout(3)->acceptJson()->get($url)->json($field);
+
+                    if (is_string($countryCode) && $countryCode !== '') {
+                        return $this->currencyForCountry($countryCode);
                     }
+                } catch (\Throwable $e) {
+                    Log::warning("Currency detection failed via {$url}: ".$e->getMessage());
                 }
-                
-                // If we get here, all APIs failed or returned no country code
-                Log::warning("All IP geolocation services failed or returned no country code for IP: {$ip}");
-                
-            } catch (\Exception $e) {
-                // Log error but don't fail
-                Log::warning('Failed to detect currency from IP: ' . $e->getMessage());
             }
-            
-            // Default to NGN if detection fails (since you're in Nigeria)
-            Log::info("Defaulting to NGN for IP: {$ip} - API detection failed");
+
             return 'NGN';
         });
     }
 
-    public function getCurrentCurrency(Request $request = null)
+    public function getCurrentCurrency(?Request $request = null)
     {
-        if (!$request) {
-            $request = request();
+        $request ??= request();
+
+        if ($request->attributes->has('ivy_currency')) {
+            return $request->attributes->get('ivy_currency');
         }
-        
-        // First check if user has manually selected a currency
+
         $selectedCurrency = $request->cookie('selected_currency');
-        
-        if ($selectedCurrency && isset($this->currencies[$selectedCurrency])) {
-            return $selectedCurrency;
-        }
-                        Log::info($this->detectCurrencyFromIP($request));
-        
-        // If no manual selection, detect from IP
-        $detectedCurrency = $this->detectCurrencyFromIP($request);
-        Log::info("Detected currency: {$detectedCurrency}");
-        return $detectedCurrency;
+
+        $currency = ($selectedCurrency && isset($this->currencies[$selectedCurrency]))
+            ? $selectedCurrency
+            : $this->detectCurrencyFromIP($request);
+
+        $request->attributes->set('ivy_currency', $currency);
+
+        return $currency;
     }
 
-    public function formatPrice($price, $currencyCode = null, Request $request = null)
+    public function formatPrice($price, $currencyCode = null, ?Request $request = null)
     {
         if (!$currencyCode) {
             $currencyCode = $this->getCurrentCurrency($request);
         }
-        
+
         $currency = $this->getCurrencyByCode($currencyCode);
-        
+
         if (!$currency) {
             return '₦' . number_format($price, 2);
         }
-        
-        // Convert price if needed
+
         $convertedPrice = $this->convertPrice($price, 'NGN', $currencyCode);
-        
+
         return $currency['symbol'] . number_format($convertedPrice, 2);
     }
-        public function formatPriceRaw($price, $currencyCode = null, Request $request = null)
+
+    public function formatPriceRaw($price, $currencyCode = null, ?Request $request = null)
     {
         if (!$currencyCode) {
             $currencyCode = $this->getCurrentCurrency($request);
         }
-        
-        $currency = $this->getCurrencyByCode($currencyCode);
-        
-        if (!$currency) {
+
+        if (!$this->getCurrencyByCode($currencyCode)) {
             return $price;
         }
-        
-        // Convert price if needed
-        $convertedPrice = $this->convertPrice($price, 'NGN', $currencyCode);
-        
-        return $convertedPrice;
+
+        return $this->convertPrice($price, 'NGN', $currencyCode);
+    }
+
+    /**
+     * Format an amount that is already in $currencyCode (no conversion).
+     */
+    public function formatAmount($amount, string $currencyCode): string
+    {
+        $symbol = $this->currencies[$currencyCode]['symbol'] ?? '₦';
+
+        return $symbol . number_format((float) $amount, 2);
     }
 
     public function convertPrice($price, $fromCurrency, $toCurrency)
@@ -172,77 +138,58 @@ class CurrencyService
         if ($fromCurrency === $toCurrency) {
             return $price;
         }
-        
-        // Try to get real-time rate first
+
         if ($fromCurrency === 'NGN' && $toCurrency === 'USD') {
-            $rate = $this->getRealTimeExchangeRate('NGN', 'USD');
-            return $price * $rate;
-        } elseif ($fromCurrency === 'USD' && $toCurrency === 'NGN') {
-            $rate = $this->getRealTimeExchangeRate('NGN', 'USD');
-            return $price / $rate;
+            return $price * $this->getRealTimeExchangeRate('NGN', 'USD');
         }
-        
-        // Fallback to static rates
+
+        if ($fromCurrency === 'USD' && $toCurrency === 'NGN') {
+            return $price / $this->getRealTimeExchangeRate('NGN', 'USD');
+        }
+
         $fromRate = $this->currencies[$fromCurrency]['exchange_rate'] ?? 1;
         $toRate = $this->currencies[$toCurrency]['exchange_rate'] ?? 1;
-        
-        // Convert through NGN as base currency
-        $inNGN = $price / $fromRate;
-        return $inNGN * $toRate;
+
+        return ($price / $fromRate) * $toRate;
     }
 
-    public function getCurrencySymbol($currencyCode = null, Request $request = null)
+    public function getCurrencySymbol($currencyCode = null, ?Request $request = null)
     {
         if (!$currencyCode) {
             $currencyCode = $this->getCurrentCurrency($request);
         }
-        
-        $currency = $this->getCurrencyByCode($currencyCode);
-        return $currency['symbol'] ?? '₦';
+
+        return $this->currencies[$currencyCode]['symbol'] ?? '₦';
     }
 
     public function getRealTimeExchangeRate($fromCurrency = 'NGN', $toCurrency = 'USD')
     {
-        // Cache exchange rate for 1 hour
-        return Cache::remember("exchange_rate_{$fromCurrency}_{$toCurrency}", 60, function () use ($fromCurrency, $toCurrency) {
+        return Cache::remember("exchange_rate_{$fromCurrency}_{$toCurrency}", now()->addHour(), function () use ($fromCurrency, $toCurrency) {
             try {
-                // Use a free exchange rate API
-                $url = "https://api.exchangerate-api.com/v4/latest/{$fromCurrency}";
-                
-                $context = stream_context_create([
-                    'http' => [
-                        'timeout' => 10,
-                        'user_agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-                    ]
-                ]);
-                
-                $response = file_get_contents($url, false, $context);
-                $data = json_decode($response, true);
-                
-                if ($data && isset($data['rates'][$toCurrency])) {
-                    $rate = $data['rates'][$toCurrency];
-                    Log::info("Real-time exchange rate {$fromCurrency} to {$toCurrency}: {$rate}");
-                    return $rate;
+                $rate = Http::timeout(5)->acceptJson()
+                    ->get("https://api.exchangerate-api.com/v4/latest/{$fromCurrency}")
+                    ->json("rates.{$toCurrency}");
+
+                if (is_numeric($rate) && $rate > 0) {
+                    return (float) $rate;
                 }
-            } catch (\Exception $e) {
-                Log::warning('Failed to get real-time exchange rate: ' . $e->getMessage());
+            } catch (\Throwable $e) {
+                Log::warning('Failed to get real-time exchange rate: '.$e->getMessage());
             }
-            
-            // Fallback to static rate
+
             return $this->currencies[$toCurrency]['exchange_rate'] ?? 1;
         });
     }
 
     public function updateExchangeRates()
     {
-        try {
-            $usdRate = $this->getRealTimeExchangeRate('NGN', 'USD');
-            if ($usdRate > 0) {
-                $this->currencies['USD']['exchange_rate'] = $usdRate;
-                Log::info("Updated USD exchange rate to: {$usdRate}");
-            }
-        } catch (\Exception $e) {
-            Log::warning('Failed to update exchange rates: ' . $e->getMessage());
+        Cache::forget('exchange_rate_NGN_USD');
+
+        $usdRate = $this->getRealTimeExchangeRate('NGN', 'USD');
+
+        if ($usdRate > 0) {
+            $this->currencies['USD']['exchange_rate'] = $usdRate;
+            Log::info("Updated USD exchange rate to: {$usdRate}");
         }
     }
-} 
+}

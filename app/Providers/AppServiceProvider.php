@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Services\Cart;
 use App\View\Components\MobileNavLink;
 use App\View\Components\NavLink;
 use Illuminate\Support\Facades\Blade;
@@ -28,9 +29,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Share cart count with all views
         View::composer('*', function ($view) {
-            $cart = json_decode(request()->cookie('cart', '[]'), true);
-            $cartCount = collect($cart)->sum('quantity');
-            $view->with('cartCount', $cartCount);
+            $view->with('cartCount', app(Cart::class)->count(request()));
         });
 
         // // Blade components

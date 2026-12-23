@@ -5,6 +5,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Intervention\Image\ImageManager;
 use Intervention\Image\Drivers\Gd\Driver;
 use Illuminate\Support\Facades\Log;
@@ -39,7 +40,7 @@ class ProductController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'price' => 'required|numeric|min:0',
-            'category' => 'required|string|in:face,body,hair,wellness,package',
+            'category' => ['required', 'string', Rule::in(array_keys(Product::categories()))],
             'description' => 'required|string',
             'ingredients' => 'nullable|string',
             'perfect_for' => 'nullable|string',
@@ -93,7 +94,7 @@ class ProductController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'price' => 'required|numeric|min:0',
-            'category' => 'required|string|in:face,body,hair,wellness,package',
+            'category' => ['required', 'string', Rule::in(array_keys(Product::categories()))],
             'description' => 'required|string',
             'ingredients' => 'nullable|string',
             'perfect_for' => 'nullable|string',

@@ -1,0 +1,44 @@
+<?php
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Product categories
+    |--------------------------------------------------------------------------
+    |
+    | The single source of truth for categories. Keys are what is stored in
+    | products.category and used in ?category= links; values are labels.
+    |
+    */
+
+    'categories' => [
+        'face' => 'Face Care',
+        'body' => 'Body Care',
+        'hair' => 'Hair Care',
+        'wellness' => 'Wellness',
+        'package' => 'Packages',
+    ],
+
+    /*
+    | Old category slugs from products.json and old links. They redirect to
+    | the canonical key and are normalised in the database by a migration.
+    */
+
+    'legacy_categories' => [
+        'face-care' => 'face',
+        'body-care' => 'body',
+        'hair-care' => 'hair',
+        'full-package' => 'package',
+    ],
+
+    'sorts' => [
+        'newest' => 'Newest',
+        'price_asc' => 'Price: low to high',
+        'price_desc' => 'Price: high to low',
+        'name' => 'Name: A to Z',
+    ],
+
+    'per_page' => 12,
+
+];
