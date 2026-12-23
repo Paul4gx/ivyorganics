@@ -3,84 +3,82 @@
 @section('title', 'Your Cart')
 
 @section('content')
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-    <h1 class="text-4xl font-playfair font-bold text-green-900 mb-8">Your Shopping Cart</h1>
-    
+<section class="page-container pb-section pt-10 md:pt-14">
+    <h1 class="text-h1 font-bold">Your cart</h1>
+
     @if(count($products) > 0)
-        <div class="bg-white rounded-lg shadow-md overflow-hidden">
-            <div class="divide-y divide-gray-200">
+        <div class="mt-8 grid gap-10 lg:grid-cols-[1fr_22rem] lg:gap-14">
+            <ul class="divide-y divide-cream-300 border-y hairline">
                 @foreach($products as $product)
-                    <div class="p-6 flex flex-col md:flex-row items-center">
-                        <div class="w-full md:w-1/4 mb-4 md:mb-0">
-                            <img src="{{ asset('storage/'.$product['image']) }}" alt="{{ $product['name'] }}" class="w-full h-48 object-cover rounded">
-                        </div>
-                        <div class="w-full md:w-2/4 px-4">
-                            <h3 class="font-semibold text-lg text-green-800 font-playfair"><a href="{{ route('products.show', $product['id']) }}" class="text-green-700 hover:text-green-800">{{ $product['name'] }}</a></h3>
-                            <p class="text-gray-600 mt-1">{{ $product['size'] }}</p>
-                            <p class="text-gray-600 mt-1">{{ $product['tagline'] }}</p>
-                        </div>
-                        <div class="w-full md:w-1/4 mt-4 md:mt-0 flex flex-col items-end">
-                            <p class="font-semibold text-green-700">{{ format_currency($product['price']) }}</p>
-                            <div class="flex items-center mt-2">
-                                                <form action="{{ route('cart.update', $product['id']) }}" method="POST" class="flex items-center">
-                    @csrf
-                    @method('POST')
-                    <input type="hidden" name="quantity" value="{{ $product['quantity'] - 1 }}">
-                    <button type="submit" class="px-2 py-1 text-gray-600 hover:bg-gray-100 rounded">
-                        <i class="fas fa-minus"></i>
-                    </button>
-                </form>
-                
-                <span class="px-4 py-1">{{ $product['quantity'] }}</span>
-                
-                <form action="{{ route('cart.update', $product['id']) }}" method="POST" class="flex items-center">
-                    @csrf
-                    @method('POST')
-                    <input type="hidden" name="quantity" value="{{ $product['quantity'] + 1 }}">
-                    <button type="submit" class="px-2 py-1 text-gray-600 hover:bg-gray-100 rounded">
-                        <i class="fas fa-plus"></i>
-                    </button>
-                </form>
-                                <form action="{{ route('cart.remove', $product['id']) }}" method="POST" class="ml-4">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="text-red-600 hover:text-red-800">
-                        <i class="fas fa-trash"></i>
-                    </button>
-                </form>
+                    <li class="flex gap-4 py-6 sm:gap-6">
+                        <a href="{{ route('products.show', $product['id']) }}" class="w-24 shrink-0 self-start overflow-hidden rounded-card bg-white ring-1 ring-inset ring-cream-300 sm:w-32" tabindex="-1" aria-hidden="true">
+                            <img src="{{ asset('storage/'.$product['image']) }}" alt="" width="500" height="500" loading="lazy" class="aspect-square w-full object-contain">
+                        </a>
+
+                        <div class="flex min-w-0 flex-1 flex-col">
+                            <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
+                                <div class="min-w-0">
+                                    <h2 class="font-playfair text-lg font-semibold leading-snug">
+                                        <a href="{{ route('products.show', $product['id']) }}" class="hover:underline hover:underline-offset-4">{{ $product['name'] }}</a>
+                                    </h2>
+                                    @if($product['size'])
+                                        <p class="mt-0.5 text-sm text-ink-muted">{{ $product['size'] }}</p>
+                                    @endif
+                                    <p class="mt-1 text-sm text-ink-muted">{{ $prices[$product['id']]['unit_price_formatted'] }} each</p>
+                                </div>
+                                <span class="font-medium tabular-nums text-forest-900">{{ $prices[$product['id']]['line_total_formatted'] }}</span>
+                            </div>
+
+                            <div class="mt-auto flex flex-wrap items-center gap-2 pt-4">
+                                <form action="{{ route('cart.update', $product['id']) }}" method="POST">
+                                    @csrf
+                                    <input type="hidden" name="quantity" value="{{ $product['quantity'] - 1 }}">
+                                    <button type="submit" class="inline-flex h-tap w-tap items-center justify-center rounded-full border border-cream-300 bg-white text-forest-900 hover:bg-cream-200" aria-label="Decrease quantity of {{ $product['name'] }}">
+                                        <svg class="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8h10" stroke-linecap="round"/></svg>
+                                    </button>
+                                </form>
+                                <span class="min-w-8 text-center tabular-nums" aria-label="Quantity">{{ $product['quantity'] }}</span>
+                                <form action="{{ route('cart.update', $product['id']) }}" method="POST">
+                                    @csrf
+                                    <input type="hidden" name="quantity" value="{{ $product['quantity'] + 1 }}">
+                                    <button type="submit" class="inline-flex h-tap w-tap items-center justify-center rounded-full border border-cream-300 bg-white text-forest-900 hover:bg-cream-200 disabled:opacity-40" aria-label="Increase quantity of {{ $product['name'] }}" @disabled($product['quantity'] >= \App\Services\Cart::MAX_QUANTITY)>
+                                        <svg class="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke-linecap="round"/></svg>
+                                    </button>
+                                </form>
+                                <form action="{{ route('cart.remove', $product['id']) }}" method="POST" class="ml-auto">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn-ghost min-h-tap text-sm text-ink-muted">Remove<span class="sr-only"> {{ $product['name'] }}</span></button>
+                                </form>
                             </div>
                         </div>
-                    </div>
+                    </li>
                 @endforeach
-            </div>
-            
-            <div class="p-6 border-t border-gray-200">
-                <div class="flex justify-between items-center">
-    <h3 class="text-lg font-semibold">Total</h3>
-    <p class="text-xl font-semibold text-green-700">
-        {{ format_currency($products->sum(function($product) { return $product['price'] * $product['quantity']; })) }}
-        {{-- <span class="text-sm font-normal text-gray-600">(includes $5.00 shipping)</span> --}}
-    </p>
-</div>
-                
-                <div class="mt-6 flex flex-col sm:flex-row justify-end gap-4">
-                    <a href="{{ route('products.index') }}" class="px-6 py-2 border border-green-700 text-green-700 hover:bg-green-50 rounded-lg text-center">
-                        Continue Shopping
-                    </a>
-                    <a href="{{ route('checkout') }}" class="px-6 py-2 bg-green-700 hover:bg-green-800 text-white rounded-lg text-center">
-                        Proceed to Checkout
-                    </a>
+            </ul>
+
+            <aside aria-labelledby="cart-summary-heading" class="lg:sticky lg:top-28 lg:self-start">
+                <div class="rounded-card bg-cream-50 p-6 ring-1 ring-inset ring-cream-300">
+                    <h2 id="cart-summary-heading" class="text-h3 font-semibold">Summary</h2>
+                    <dl class="mt-4 space-y-3 text-sm">
+                        <div class="flex justify-between">
+                            <dt class="text-ink-muted">Subtotal</dt>
+                            <dd class="font-medium tabular-nums text-forest-900">{{ $quote['subtotal_formatted'] }}</dd>
+                        </div>
+                        <div class="flex justify-between">
+                            <dt class="text-ink-muted">Delivery</dt>
+                            <dd class="text-ink-muted">Calculated at checkout</dd>
+                        </div>
+                    </dl>
+                    <x-ui.button :href="route('checkout')" size="lg" class="mt-6 w-full">Go to checkout</x-ui.button>
+                    <a href="{{ route('products.index') }}" class="btn-ghost mt-2 w-full">Continue shopping</a>
                 </div>
-            </div>
+            </aside>
         </div>
     @else
-        <div class="bg-white rounded-lg shadow-md p-8 text-center">
-            <i class="fas fa-shopping-cart text-4xl text-gray-300 mb-4"></i>
-            <h3 class="text-xl font-semibold text-gray-700 mb-2">Your cart is empty</h3>
-            <p class="text-gray-600 mb-6">Looks like you haven't added any items to your cart yet.</p>
-            <a href="{{ route('products.index') }}" class="inline-block bg-green-700 hover:bg-green-800 text-white font-medium py-2 px-6 rounded-lg">
-                Start Shopping
-            </a>
+        <div class="mx-auto max-w-md py-16 text-center">
+            <h2 class="text-h2 font-bold">Your cart is empty</h2>
+            <p class="mt-3 text-ink-muted">Looks like you haven't added anything yet.</p>
+            <x-ui.button :href="route('products.index')" class="mt-8">Start shopping</x-ui.button>
         </div>
     @endif
 </section>

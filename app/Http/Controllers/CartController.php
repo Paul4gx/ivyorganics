@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Services\Cart;
+use App\Services\CheckoutPricing;
+use App\Services\CurrencyService;
 use Illuminate\Http\Request;
 
 class CartController extends Controller
@@ -12,11 +14,13 @@ class CartController extends Controller
     {
     }
 
-    public function index(Request $request)
+    public function index(Request $request, CheckoutPricing $pricing, CurrencyService $currency)
     {
         $products = $this->cart->lines($request);
+        $quote = $pricing->format($pricing->quote($products, null, null, $currency->getCurrentCurrency($request)));
+        $prices = collect($quote['items'])->keyBy('id');
 
-        return view('pages.cart', compact('products'));
+        return view('pages.cart', compact('products', 'quote', 'prices'));
     }
 
     public function add(Request $request, $id)

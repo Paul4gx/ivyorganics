@@ -69,6 +69,20 @@ class CartTest extends TestCase
             ->assertDontSee('Old Discontinued Soap');
     }
 
+    public function test_cart_dollar_totals_match_what_checkout_charges(): void
+    {
+        // ₦7,885 is $7.885: rounding the unit first gives $15.78 for two, as checkout charges.
+        $product = Product::factory()->create(['price' => 7885]);
+
+        $this->withCookie('selected_currency', 'USD')
+            ->withCookie('cart', json_encode([['id' => $product->id, 'quantity' => 2]]))
+            ->get(route('cart'))
+            ->assertOk()
+            ->assertSee('$7.89 each')
+            ->assertSee('$15.78')
+            ->assertDontSee('$15.77');
+    }
+
     public function test_updating_quantity_to_zero_removes_the_item(): void
     {
         $product = Product::factory()->create();

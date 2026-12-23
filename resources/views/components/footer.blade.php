@@ -1,60 +1,63 @@
-<footer class="bg-green-950 text-white pt-16 pb-28">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
-            <div>
-                <div class="flex items-center gap-2 mb-4">
-                    <span class="flex h-9 w-9 items-center justify-center rounded-full bg-green-700 text-white">
-                        <i class="fas fa-leaf text-sm"></i>
+<footer class="bg-forest-950 pb-28 pt-16 text-cream-100">
+    <div class="page-container">
+        <div class="grid grid-cols-1 gap-10 sm:grid-cols-2 md:grid-cols-4">
+            <div class="sm:col-span-2 md:col-span-2">
+                <div class="flex items-center gap-2">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-full bg-forest-700 text-white">
+                        <i class="fas fa-leaf text-sm" aria-hidden="true"></i>
                     </span>
-                    <h3 class="text-xl font-playfair font-bold">Ivy Organics</h3>
+                    <p class="font-playfair text-xl font-bold text-cream-50">Ivy Organics</p>
                 </div>
-                <p class="text-green-100/90 max-w-xs">Pure, natural products for your body and home.</p>
+                <p class="mt-4 max-w-xs text-forest-100">Pure, natural products for your body and home.</p>
             </div>
 
-            <div>
-                <h4 class="font-semibold text-lg mb-4">Shop</h4>
-                <ul class="space-y-2">
-                    <li><a href="{{ route('products.index') }}" class="text-green-100 hover:text-white">All Products</a></li>
+            <nav aria-labelledby="footer-shop">
+                <h2 id="footer-shop" class="text-eyebrow uppercase text-forest-200">Shop</h2>
+                <ul class="mt-4 space-y-1">
+                    <li><a href="{{ route('products.index') }}" class="inline-block py-1.5 text-cream-100 hover:text-white hover:underline hover:underline-offset-4">All products</a></li>
                     @foreach(\App\Models\Product::categories() as $key => $label)
-                        <li><a href="{{ route('products.index', ['category' => $key]) }}" class="text-green-100 hover:text-white">{{ $label }}</a></li>
+                        <li><a href="{{ route('products.index', ['category' => $key]) }}" class="inline-block py-1.5 text-cream-100 hover:text-white hover:underline hover:underline-offset-4">{{ $label }}</a></li>
                     @endforeach
                 </ul>
-            </div>
+            </nav>
 
             <div>
-                <h4 class="font-semibold text-lg mb-4">Contact</h4>
-                <ul class="space-y-3">
+                <h2 class="text-eyebrow uppercase text-forest-200">Contact</h2>
+                <ul class="mt-4 space-y-1">
                     @if(config('services.contact.address'))
-                    <li class="flex items-start">
-                        <i class="fas fa-map-marker-alt mt-1 mr-3 text-green-300"></i>
-                        <span class="text-green-100">{{ config('services.contact.address') }}</span>
-                    </li>
+                        <li class="flex items-start gap-3 py-1.5">
+                            <i class="fas fa-map-marker-alt mt-1 w-4 text-forest-300" aria-hidden="true"></i>
+                            <span>{{ config('services.contact.address') }}</span>
+                        </li>
                     @endif
-                    <li class="flex items-start">
-                        <i class="fas fa-phone-alt mt-1 mr-3 text-green-300"></i>
-                        <a href="tel:+{{ preg_replace('/\D+/', '', config('services.contact.phone')) }}" class="text-green-100 hover:text-white">{{ config('services.contact.phone') }}</a>
+                    <li>
+                        <a href="tel:+{{ preg_replace('/\D+/', '', config('services.contact.phone')) }}" class="flex items-start gap-3 py-1.5 text-cream-100 hover:text-white hover:underline hover:underline-offset-4">
+                            <i class="fas fa-phone-alt mt-1 w-4 text-forest-300" aria-hidden="true"></i>{{ config('services.contact.phone') }}
+                        </a>
                     </li>
-                    <li class="flex items-start">
-                        <i class="fab fa-whatsapp mt-1 mr-3 text-green-300"></i>
-                        <a href="https://wa.me/{{ preg_replace('/\D+/', '', config('services.contact.whatsapp')) }}" target="_blank" rel="noopener noreferrer" class="text-green-100 hover:text-white">WhatsApp</a>
+                    <li>
+                        <a href="https://wa.me/{{ preg_replace('/\D+/', '', config('services.contact.whatsapp')) }}" target="_blank" rel="noopener noreferrer" class="flex items-start gap-3 py-1.5 text-cream-100 hover:text-white hover:underline hover:underline-offset-4">
+                            <i class="fab fa-whatsapp mt-1 w-4 text-forest-300" aria-hidden="true"></i>WhatsApp
+                        </a>
                     </li>
                     @if(config('services.contact.email'))
-                    <li class="flex items-start">
-                        <i class="fas fa-envelope mt-1 mr-3 text-green-300"></i>
-                        <a href="mailto:{{ config('services.contact.email') }}" class="text-green-100 hover:text-white">{{ config('services.contact.email') }}</a>
-                    </li>
+                        <li>
+                            <a href="mailto:{{ config('services.contact.email') }}" class="flex items-start gap-3 break-all py-1.5 text-cream-100 hover:text-white hover:underline hover:underline-offset-4">
+                                <i class="fas fa-envelope mt-1 w-4 text-forest-300" aria-hidden="true"></i>{{ config('services.contact.email') }}
+                            </a>
+                        </li>
                     @endif
                 </ul>
             </div>
         </div>
 
-        <div class="border-t border-green-800 mt-12 pt-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <p class="text-green-100/80 text-sm">© {{ date('Y') }} Ivy Organics. All rights reserved.</p>
-            <nav aria-label="Policies" class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-                <a href="{{ route('legal.terms') }}" class="text-green-100 hover:text-white">Terms</a>
-                <a href="{{ route('legal.privacy') }}" class="text-green-100 hover:text-white">Privacy</a>
-                <a href="{{ route('legal.shipping') }}" class="text-green-100 hover:text-white">Shipping</a>
-                <a href="{{ route('legal.returns') }}" class="text-green-100 hover:text-white">Returns</a>
+        <div class="mt-12 flex flex-col gap-4 border-t border-white/15 pt-8 md:flex-row md:items-center md:justify-between">
+            <p class="text-sm text-forest-100">© {{ date('Y') }} Ivy Organics. All rights reserved.</p>
+            <nav aria-label="Policies" class="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+                <a href="{{ route('legal.terms') }}" class="inline-block py-1.5 text-cream-100 hover:text-white hover:underline">Terms</a>
+                <a href="{{ route('legal.privacy') }}" class="inline-block py-1.5 text-cream-100 hover:text-white hover:underline">Privacy</a>
+                <a href="{{ route('legal.shipping') }}" class="inline-block py-1.5 text-cream-100 hover:text-white hover:underline">Shipping</a>
+                <a href="{{ route('legal.returns') }}" class="inline-block py-1.5 text-cream-100 hover:text-white hover:underline">Returns</a>
             </nav>
         </div>
     </div>
