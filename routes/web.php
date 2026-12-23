@@ -4,20 +4,13 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CurrencyController;
+use App\Http\Controllers\HomeController;
 use App\Models\Product;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
 
 
-Route::get('/', function () {
-    $featuredProducts = Product::active()->featured()->latest()->take(3)->get();
-
-    if ($featuredProducts->isEmpty()) {
-        $featuredProducts = Product::active()->latest()->take(3)->get();
-    }
-
-    return view('pages.home', compact('featuredProducts'));
-})->name('home');
+Route::get('/', HomeController::class)->name('home');
 
 Route::get('/products', [ProductController::class, 'index'])->name('products.index');
 Route::get('/products/{product}', [ProductController::class, 'show'])->name('products.show');

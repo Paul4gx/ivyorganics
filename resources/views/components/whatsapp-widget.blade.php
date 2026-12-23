@@ -13,6 +13,6 @@
    target="_blank"
    rel="noopener noreferrer"
    aria-label="Chat with Ivy Organics on WhatsApp"
-   class="whatsapp-fab fixed bottom-5 right-5 z-[60] flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition duration-300 hover:scale-105 hover:bg-[#1ebe5d]">
-    <i class="fab fa-whatsapp text-3xl"></i>
+   class="fixed bottom-5 right-5 z-[60] flex h-14 w-14 items-center justify-center rounded-full bg-[#1DA851] text-white shadow-lift transition duration-200 hover:bg-[#178F44]">
+    <i class="fab fa-whatsapp text-3xl" aria-hidden="true"></i>
 </a>

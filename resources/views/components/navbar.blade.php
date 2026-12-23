@@ -2,11 +2,11 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-20">
             <div class="flex items-center">
-                <a href="{{ route('home') }}" class="flex items-center gap-2">
-                    <span class="flex h-9 w-9 items-center justify-center rounded-full bg-green-700 text-white">
-                        <i class="fas fa-leaf text-sm"></i>
+                <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-2">
+                    <span class="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-forest-700 text-white">
+                        <i class="fas fa-leaf text-sm" aria-hidden="true"></i>
                     </span>
-                    <span class="text-2xl font-playfair text-green-800 font-bold tracking-tight">Ivy Organics</span>
+                    <span class="whitespace-nowrap text-xl sm:text-2xl font-playfair text-forest-800 font-bold tracking-tight">Ivy Organics</span>
                 </a>
             </div>
 
@@ -14,27 +14,19 @@
                 <x-nav-link href="{{ route('home') }}" :active="request()->routeIs('home')">Home</x-nav-link>
                 <x-nav-link href="{{ route('products.index') }}" :active="request()->routeIs('products.*')">Products</x-nav-link>
                 <x-nav-link href="{{ route('cart') }}" class="inline-flex items-center" aria-label="Cart">
-                    <i class="fas fa-shopping-cart"></i>
-                    @if($cartCount > 0)
-                        <span class="ml-1 bg-green-700 text-white text-xs rounded-full h-5 w-5 inline-flex items-center justify-center">
-                            {{ $cartCount }}
-                        </span>
-                    @endif
+                    <i class="fas fa-shopping-cart" aria-hidden="true"></i>
+                    <span data-cart-count @if($cartCount < 1) hidden @endif class="ml-1 bg-forest-700 text-white text-xs rounded-full h-5 min-w-5 px-1 inline-flex items-center justify-center">{{ $cartCount }}</span>
                 </x-nav-link>
                 <x-currency-selector />
             </div>
 
-            <div class="flex items-center gap-1 md:hidden">
+            <div class="flex items-center gap-0 md:hidden">
                 <x-currency-selector />
-                <a href="{{ route('cart') }}" aria-label="Cart" class="relative inline-flex items-center justify-center p-2 text-gray-600 hover:text-green-700">
-                    <i class="fas fa-shopping-cart"></i>
-                    @if($cartCount > 0)
-                        <span class="absolute -top-0.5 -right-0.5 bg-green-700 text-white text-[10px] rounded-full h-4 w-4 flex items-center justify-center">
-                            {{ $cartCount }}
-                        </span>
-                    @endif
+                <a href="{{ route('cart') }}" aria-label="Cart" class="relative inline-flex h-tap w-tap items-center justify-center text-gray-600 hover:text-green-700">
+                    <i class="fas fa-shopping-cart" aria-hidden="true"></i>
+                    <span data-cart-count @if($cartCount < 1) hidden @endif class="absolute top-0.5 right-0.5 bg-forest-700 text-white text-[10px] rounded-full h-4 min-w-4 px-0.5 flex items-center justify-center">{{ $cartCount }}</span>
                 </a>
-                <button type="button" @click="mobileMenuOpen = !mobileMenuOpen" class="inline-flex items-center justify-center p-2 rounded-md text-gray-600 hover:text-green-700 focus:outline-none" id="mobile-menu-button" :aria-expanded="mobileMenuOpen.toString()">
+                <button type="button" @click="mobileMenuOpen = !mobileMenuOpen" class="inline-flex h-tap w-tap items-center justify-center rounded-md text-gray-600 hover:text-green-700" id="mobile-menu-button" :aria-expanded="mobileMenuOpen.toString()">
                     <span class="sr-only">Open main menu</span>
                     <i class="fas fa-bars text-lg" x-show="!mobileMenuOpen"></i>
                     <i class="fas fa-times text-lg" x-show="mobileMenuOpen"></i>
@@ -48,11 +40,7 @@
             <x-mobile-nav-link href="{{ route('products.index') }}" :active="request()->routeIs('products.*')">Products</x-mobile-nav-link>
             <x-mobile-nav-link href="{{ route('cart') }}">
                 Cart
-                @if($cartCount > 0)
-                    <span class="ml-1 bg-green-700 text-white text-xs rounded-full h-5 w-5 inline-flex items-center justify-center">
-                        {{ $cartCount }}
-                    </span>
-                @endif
+                <span data-cart-count @if($cartCount < 1) hidden @endif class="ml-1 bg-forest-700 text-white text-xs rounded-full h-5 min-w-5 px-1 inline-flex items-center justify-center">{{ $cartCount }}</span>
             </x-mobile-nav-link>
         </div>
     </div>

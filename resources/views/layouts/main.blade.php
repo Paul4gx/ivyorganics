@@ -15,11 +15,13 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
     @stack('styles')
 </head>
-<body class="font-poppins bg-[#f6f3ec] text-gray-800 antialiased">
+<body>
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-full focus:bg-forest-800 focus:px-5 focus:py-3 focus:text-white">Skip to content</a>
+    <p id="cart-status" class="sr-only" role="status" aria-live="polite"></p>
     <!-- Navigation -->
     @include('components.navbar')
     <!-- Main Content -->
-    <main>
+    <main id="main" tabindex="-1" class="focus:outline-none">
         @yield('content')
     </main>
     <!-- Footer -->
